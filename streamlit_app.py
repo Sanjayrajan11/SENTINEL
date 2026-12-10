@@ -473,6 +473,7 @@ def page_health():
 - **Assumptions** (stack, client SLAs, money) are a labelled sample - replace with your own. **Scenario** = your what-if.
 - *No reported issue* is not proof of availability. Uptime % is UNKNOWN until continuous observation history exists.
 - AWS feed has no start/end times → AWS downtime UNKNOWN unless entered. Azure SLA tiers not verified → UNKNOWN.
+- Source count: the public cloud app runs 15 live adapters; the laptop database path shows 16 because it also stores `nvd_recent` (incremental NVD change feed that fills the local vulnerability table; no cloud page needs it).
 - Formulas: `docs/FORMULAS.md`. Hand checks: `docs/HAND_CHECKS.md`.""")
 
 

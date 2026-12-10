@@ -54,6 +54,23 @@ git log --oneline -1 | Out-Host
 Step '5 push to GitHub (sign in if a window opens)'
 $url = 'https://github.com/Sanjayrajan11/SENTINEL.git'
 if(git remote | Select-String -Quiet '^origin$'){ git remote set-url origin $url } else { git remote add origin $url }
+git fetch origin main
+if($LASTEXITCODE -ne 0){ Fail 'git fetch failed' }
+git rev-parse --verify -q origin/main *> $null
+if($LASTEXITCODE -eq 0){
+  $behind = [int](git rev-list --count 'HEAD..origin/main')
+  Write-Host "remote commits not in local: $behind"
+  if($behind -gt 0){
+    Write-Host 'remote changes (names only):'; git diff --name-status HEAD origin/main | Out-Host
+    git pull --rebase origin main
+    if($LASTEXITCODE -ne 0){ git rebase --abort 2>$null; Fail 'pull --rebase failed - nothing pushed' }
+    # re-audit after the merge: remote files must also be clean
+    $files2 = @(git ls-files)
+    $hits2 = @(git grep -nIE $pat)
+    if($hits2.Count){ Fail 'token-like strings after merging remote changes' }
+    Write-Host "post-merge audit PASS ($($files2.Count) tracked files)"
+  }
+}
 git push -u origin main
 if($LASTEXITCODE -ne 0){ Fail 'push failed (see message above)' }
 $remote = (git ls-remote origin refs/heads/main) -split "`t" | Select-Object -First 1

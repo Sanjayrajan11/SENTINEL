@@ -4,7 +4,7 @@ When a cloud or SaaS vendor has an incident, or a vulnerability is being exploit
 questions: **which client projects and SLAs are exposed right now, what to do today, what waiting would cost, and which SLA
 credits can be claimed** - from live public data, with every number labelled observed, assumption or scenario estimate.
 
-Owner: Sanjay Rajan S (GitHub Sanjayrajan11) · Repo: https://github.com/Sanjayrajan11/SENTINEL · Status: release in progress (see PROJECT_STATE.md) · Live app: _pending deploy_
+Owner: Sanjay Rajan S (GitHub Sanjayrajan11) · Repo: https://github.com/Sanjayrajan11/SENTINEL · Status: release in progress (see PROJECT_STATE.md) · Live app: https://sentinel-business-intelligence.streamlit.app/
 
 ## What it does
 - **Business Digital Twin + cascade**: vendor components -> shared layers (AND / OR redundancy) -> services -> client projects,
@@ -26,7 +26,7 @@ PostgreSQL 17 'sentinel' (tablespace D:\sentinel\pgdata)  --  sql/schema.sql, sq
    |  src/engine.py (task every 15 min :03/:18/:33/:48) -> eng_* snapshot
    +--> Power BI Desktop PBIP (DirectQuery, read-only role sentinel_report, auto page refresh)
    +--> Streamlit app on the laptop (read-only role)
-Streamlit Community Cloud: same adapters fetch live (no laptop DB), 30-minute cache
+Streamlit Community Cloud: same adapters fetch live (no laptop DB), 30-minute cache; 15 adapters (the laptop DB adds nvd_recent = 16, see docs/ACCEPTANCE_REPORT.md)
 ```
 
 ## Run it

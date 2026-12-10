@@ -204,3 +204,7 @@ Owner steps: docs/OWNER_CHECKLIST_1930.md
 - Known, not fixed: slicers show a "(Blank)" item (DirectQuery unknown member; selecting it returns no rows); the CRITICAL risk image
   cannot be shown live until a real vendor is critical; slider value text is dark on dark.
 - Module D: PASS in Desktop. Pending owner step: re-run `pytest tests/test_pbip.py` on the laptop after this rebuild.
+
+## 21:00-21:40 IST - GitHub + Streamlit Cloud
+- Publish script failed once on a scanner self-match (the GitHub fine-grained-token prefix written inside publish_github.ps1) -> pattern rewritten with a character class; detection re-proved on 5 synthetic tokens. Re-run: AUDIT PASS, PBIP tests 7/7, pushed d64c3f2 to https://github.com/Sanjayrajan11/SENTINEL.
+- Streamlit Cloud: https://sentinel-business-intelligence.streamlit.app/ - 8 pages open, live fetch (15 adapters), Refresh works, decision/SLA hand checks match. See docs/ACCEPTANCE_REPORT.md (15 vs 16 sources explained; public no-login test pending owner).
