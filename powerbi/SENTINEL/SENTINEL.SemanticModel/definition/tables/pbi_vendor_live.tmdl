@@ -1,0 +1,89 @@
+table pbi_vendor_live
+	lineageTag: a9f73e22-74f1-5801-aad2-e7d9cbce7ac0
+
+	measure 'Vendor Live State' = IF ( HASONEVALUE ( pbi_vendor_live[vendor_id] ), SELECTEDVALUE ( pbi_vendor_live[live_state] ), "Select one vendor" )
+		lineageTag: 261d952b-3dfe-5ca3-9778-4dce1fb5af93
+
+	measure 'Provider Image' = LOOKUPVALUE ( pbi_assets[data_uri], pbi_assets[asset_key], SELECTEDVALUE ( pbi_vendor_live[provider_asset_key], "risk_unknown" ) )
+		dataCategory: ImageUrl
+		lineageTag: d38fd570-a0f3-5fb2-86b3-69547b6f590d
+
+	measure 'Risk Image' = LOOKUPVALUE ( pbi_assets[data_uri], pbi_assets[asset_key], LOOKUPVALUE ( pbi_dim_state[risk_asset_key], pbi_dim_state[state], SELECTEDVALUE ( pbi_vendor_live[live_state], "UNKNOWN" ) ) )
+		dataCategory: ImageUrl
+		lineageTag: 5c2f9c35-5a3f-5854-9665-7f75cbb4eedd
+
+	measure 'Vendor Open Incidents' = SUM ( pbi_vendor_live[open_incidents] )
+		formatString: 0
+		lineageTag: 98289016-035d-5eb5-8171-906addea08fe
+
+	measure 'Vendors Not Healthy' = CALCULATE ( COUNTROWS ( pbi_vendor_live ), NOT pbi_vendor_live[live_state] IN { "HEALTHY", "NO_REPORTED_ISSUE" } ) + 0
+		formatString: 0
+		lineageTag: 7c4006b9-235c-554b-bace-3b08a350dc60
+
+	column vendor_id
+		dataType: string
+		lineageTag: 9e090905-8869-5d7d-8907-a492e616770e
+		summarizeBy: none
+		sourceColumn: vendor_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column vendor_name
+		dataType: string
+		lineageTag: 8fac9cfa-adc6-531e-9801-6c4d5fbe2876
+		summarizeBy: none
+		sourceColumn: vendor_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_health
+		dataType: string
+		lineageTag: 6285fc45-4cd8-5f4e-84d8-c1660f68f7b6
+		summarizeBy: none
+		sourceColumn: source_health
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_success_at
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 2abf792b-5111-5092-a92e-efa2a848198a
+		summarizeBy: none
+		sourceColumn: last_success_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column open_incidents
+		dataType: int64
+		lineageTag: a997442e-089f-505e-b3ed-57621a66e14c
+		summarizeBy: none
+		sourceColumn: open_incidents
+
+		annotation SummarizationSetBy = Automatic
+
+	column live_state
+		dataType: string
+		lineageTag: 8d144340-a75e-57cf-9356-bf15e7c74765
+		summarizeBy: none
+		sourceColumn: live_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column provider_asset_key
+		dataType: string
+		lineageTag: 9197ba96-0b2b-582b-b391-194f601ffd5e
+		summarizeBy: none
+		sourceColumn: provider_asset_key
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_vendor_live = m
+		mode: directQuery
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database),
+					T = Source{[Schema="public",Item="pbi_vendor_live"]}[Data]
+				in
+					T
+
+	annotation PBI_ResultType = Table

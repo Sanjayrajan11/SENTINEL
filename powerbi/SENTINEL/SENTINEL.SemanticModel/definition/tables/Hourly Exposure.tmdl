@@ -1,0 +1,24 @@
+table 'Hourly Exposure'
+	lineageTag: ee611abe-55ca-55de-8138-05e9f8903114
+
+	measure 'Hourly Exposure Value' = SELECTEDVALUE ( 'Hourly Exposure'[Hourly Exposure], 250000 )
+		lineageTag: ec2bb2a5-4a3a-56ac-bdbb-ad5ca519535c
+
+	column 'Hourly Exposure'
+		dataType: double
+		lineageTag: e02146fd-961f-514a-a363-fd0d497265a9
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+					"version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Hourly Exposure' = calculated
+		mode: import
+		source = GENERATESERIES(0, 500000, 5000)
+
+	annotation PBI_Id = 7b4859bc70b851d69d24ccafa631a17b

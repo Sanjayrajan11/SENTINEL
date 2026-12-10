@@ -1,0 +1,101 @@
+table pbi_decision_ranking
+	lineageTag: e77bf51b-a06d-5558-9d97-9a065587ca72
+
+	column service_id
+		dataType: string
+		lineageTag: a6b754cd-6b99-540a-976b-c9f7e36addea
+		summarizeBy: none
+		sourceColumn: service_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column rank
+		dataType: int64
+		lineageTag: 9cc2db49-77d4-50c6-bf48-77a0f22b9d42
+		summarizeBy: none
+		sourceColumn: rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column option_id
+		dataType: string
+		lineageTag: 04cbf09c-8b77-56fe-baaa-022af558c3cc
+		summarizeBy: none
+		sourceColumn: option_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column option_name
+		dataType: string
+		lineageTag: c6167796-a4d5-5e41-a44f-5a93342a56c1
+		summarizeBy: none
+		sourceColumn: option_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column est_total_cost_inr
+		dataType: double
+		lineageTag: 7cca569f-1eaa-555f-83f5-1d939df22ce4
+		summarizeBy: none
+		sourceColumn: est_total_cost_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column break_even_hours
+		dataType: double
+		lineageTag: 923a3c1f-37dc-5baf-a0f7-7f760e5c21c8
+		summarizeBy: none
+		sourceColumn: break_even_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column expected_hours
+		dataType: double
+		lineageTag: 2ec7bb51-f5c2-56db-b3a4-f944868b8e60
+		summarizeBy: none
+		sourceColumn: expected_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column hours_basis
+		dataType: string
+		lineageTag: 985070ba-52bc-5978-843e-01c2eeca951f
+		summarizeBy: none
+		sourceColumn: hours_basis
+
+		annotation SummarizationSetBy = Automatic
+
+	column reason
+		dataType: string
+		lineageTag: 3f973dd7-0b55-5f56-9be3-06f90b2c95a7
+		summarizeBy: none
+		sourceColumn: reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column robust
+		dataType: boolean
+		lineageTag: 8987dafe-cad6-5a0c-922c-4c1686752a2a
+		summarizeBy: none
+		sourceColumn: robust
+
+		annotation SummarizationSetBy = Automatic
+
+	column label
+		dataType: string
+		lineageTag: e60ad037-805e-576b-b3d7-7365fca37981
+		summarizeBy: none
+		sourceColumn: label
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_decision_ranking = m
+		mode: directQuery
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database),
+					T = Source{[Schema="public",Item="pbi_decision_ranking"]}[Data]
+				in
+					T
+
+	annotation PBI_ResultType = Table

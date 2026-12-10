@@ -1,0 +1,38 @@
+# Incident playbooks by category and severity. Roles are generic; replace with your own names.
+outage:
+  critical:
+    escalation: [{role: "On-call engineer", within_min: 5}, {role: "Delivery Head", within_min: 15}, {role: "Account Managers of affected clients", within_min: 30}, {role: "CTO", within_min: 60}]
+    update_every_min: 30
+    customer_message: |
+      Subject: Service disruption affecting {service} - update {update_no}
+      Dear {client},
+      Since {started_ist} IST our {service} service is disrupted because of an issue at {vendor} ("{incident_title}", source: {source_url}).
+      Current status: {status}. Our team has activated: {action}.
+      Next update by {next_update_ist} IST.
+    postmortem: ["Timeline from first vendor signal to client notification", "Which dependency failed and why redundancy did or did not help", "Customer impact vs SLA restore target", "Action items with owners and dates"]
+  major:
+    escalation: [{role: "On-call engineer", within_min: 10}, {role: "Delivery Head", within_min: 30}, {role: "Account Managers of affected clients", within_min: 60}]
+    update_every_min: 60
+    customer_message: |
+      Subject: Degraded {service} - update {update_no}
+      Dear {client},
+      Since {started_ist} IST {service} is degraded due to an issue at {vendor} ("{incident_title}", source: {source_url}).
+      Status: {status}. Mitigation: {action}. Next update by {next_update_ist} IST.
+    postmortem: ["Timeline", "Degradation scope", "Mitigation effectiveness", "Action items"]
+  minor:
+    escalation: [{role: "On-call engineer", within_min: 30}]
+    update_every_min: 120
+    customer_message: |
+      Subject: Minor issue at {vendor} - monitoring
+      Dear {client}, we are monitoring a minor issue at {vendor} ("{incident_title}"). No action is needed from you. Source: {source_url}
+    postmortem: ["Confirm no client impact"]
+security_kev:
+  overdue:
+    escalation: [{role: "Security lead", within_min: 60}, {role: "CISO", within_min: 240}]
+    actions: ["Apply vendor patch or mitigation per CISA required action", "If not possible, isolate the asset", "Record exception with owner and date"]
+  due_7d:
+    escalation: [{role: "Security lead", within_min: 240}]
+    actions: ["Schedule patch window before the CISA due date", "Confirm asset owner"]
+  ok:
+    escalation: [{role: "Patch owner", within_min: 1440}]
+    actions: ["Plan patch in the next cycle"]

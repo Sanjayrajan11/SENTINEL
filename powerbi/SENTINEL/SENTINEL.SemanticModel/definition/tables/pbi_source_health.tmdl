@@ -1,0 +1,86 @@
+table pbi_source_health
+	lineageTag: 21148e05-666c-5fbf-87c0-ba8f2323600f
+
+	column source_id
+		dataType: string
+		lineageTag: 5887a567-7fb2-5181-9519-b7090d3b36c8
+		summarizeBy: none
+		sourceColumn: source_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column name
+		dataType: string
+		lineageTag: 2aec175c-2c4b-5fd2-a64d-e505a57323d5
+		summarizeBy: none
+		sourceColumn: name
+
+		annotation SummarizationSetBy = Automatic
+
+	column kind
+		dataType: string
+		lineageTag: 6772c5cb-1ef1-588a-8f49-0c01688185be
+		summarizeBy: none
+		sourceColumn: kind
+
+		annotation SummarizationSetBy = Automatic
+
+	column health
+		dataType: string
+		lineageTag: e865b58d-b8fd-5a56-8a83-09cfc204bff1
+		summarizeBy: none
+		sourceColumn: health
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_success_at
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 395fddcd-c48f-5a23-96a7-bcb97f12e974
+		summarizeBy: none
+		sourceColumn: last_success_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column minutes_since_success
+		dataType: double
+		lineageTag: 36ff6172-14dc-5a99-8a5f-41549a360d2b
+		summarizeBy: none
+		sourceColumn: minutes_since_success
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_rows
+		dataType: int64
+		lineageTag: 36e139b0-79c3-5355-b918-7d5641dda36f
+		summarizeBy: none
+		sourceColumn: last_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_error
+		dataType: string
+		lineageTag: 90f532a9-f3f8-5507-ac5c-b7003b1d27f9
+		summarizeBy: none
+		sourceColumn: last_error
+
+		annotation SummarizationSetBy = Automatic
+
+	column expected_interval_min
+		dataType: int64
+		lineageTag: 65d4e4a6-6af6-574e-96e0-cff78590aa2e
+		summarizeBy: none
+		sourceColumn: expected_interval_min
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_source_health = m
+		mode: directQuery
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database),
+					T = Source{[Schema="public",Item="pbi_source_health"]}[Data]
+				in
+					T
+
+	annotation PBI_ResultType = Table

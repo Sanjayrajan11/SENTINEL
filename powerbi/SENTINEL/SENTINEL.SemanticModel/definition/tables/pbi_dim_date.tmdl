@@ -1,0 +1,71 @@
+table pbi_dim_date
+	lineageTag: 6f4f50f1-3109-5a34-b1e7-732bd3753ee4
+
+	column date_key
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 4447c998-aacc-53d8-9672-8c5e20a571d2
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		lineageTag: 0933c455-9ca7-5998-84cf-a8af433abac7
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_no
+		dataType: int64
+		lineageTag: aa8877e2-67e4-5b97-9780-8c488156aa14
+		summarizeBy: none
+		sourceColumn: month_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_label
+		dataType: string
+		lineageTag: e38acfd1-adba-5d64-b4f4-b12fa24b2a8f
+		summarizeBy: none
+		sourceColumn: month_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekday_no
+		dataType: int64
+		lineageTag: 51d66b07-4c29-5fbe-bdac-70fa609c9c8b
+		summarizeBy: none
+		sourceColumn: weekday_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekday
+		dataType: string
+		lineageTag: ad25914f-32bc-52cf-9a1d-1629306357a7
+		summarizeBy: none
+		sourceColumn: weekday
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_start
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 04e4620a-576f-5175-956d-072c8ac31e01
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_dim_date = m
+		mode: directQuery
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database),
+					T = Source{[Schema="public",Item="pbi_dim_date"]}[Data]
+				in
+					T
+
+	annotation PBI_ResultType = Table

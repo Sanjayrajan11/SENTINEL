@@ -1,0 +1,216 @@
+table pbi_cf_options
+	lineageTag: b6647ab9-342c-53cc-b752-932b81eecd2d
+
+	measure 'Hourly Exposure INR' = [Hourly Exposure Value] * [Affected Fraction Value]
+		formatString: \₹ #,0
+		lineageTag: 6d81ca25-4fa2-5fd6-8ff8-e4a8fa1b8903
+
+	measure 'Wait Cost INR' = [Hourly Exposure INR] * [Outage Hours Value]
+		formatString: \₹ #,0
+		lineageTag: 737fd755-1e9b-5041-a724-835f562cea45
+
+	measure 'Switching Cost INR' = ```
+			VAR cur = SELECTEDVALUE ( pbi_cf_options[switching_currency] )
+			VAR rate = IF ( cur = "INR", 1, SELECTEDVALUE ( pbi_cf_options[switching_fx_rate] ) )
+			RETURN IF ( ISBLANK ( rate ), BLANK (), SELECTEDVALUE ( pbi_cf_options[switching_amount] ) * rate )
+			```
+		formatString: \₹ #,0
+		lineageTag: 4a87cbcf-25e3-51fe-95a7-fc01b8a2228f
+
+	measure 'Option Cost INR' = ```
+			VAR ok = SELECTEDVALUE ( pbi_cf_options[feasible] ) && SELECTEDVALUE ( pbi_cf_options[safety_ok] )
+			VAR act = SELECTEDVALUE ( pbi_cf_options[activation_hours] )
+			VAR res = SELECTEDVALUE ( pbi_cf_options[residual_fraction] )
+			VAR H = [Outage Hours Value]
+			VAR R = [Hourly Exposure INR]
+			VAR sw = [Switching Cost INR]
+			RETURN IF ( NOT ok || ISBLANK ( sw ), BLANK (), sw + R * ( MIN ( act, H ) + res * MAX ( H - act, 0 ) ) )
+			```
+		formatString: \₹ #,0
+		lineageTag: 58ae6542-1b04-5f3f-8ee3-cdb3a50d2888
+
+	measure 'Saving vs Wait INR' = IF ( ISBLANK ( [Option Cost INR] ), BLANK (), [Wait Cost INR] - [Option Cost INR] )
+		formatString: \₹ #,0
+		lineageTag: c410ecc0-befe-5655-8e13-d3d6cf7f052a
+
+	measure 'Break-even Hours' = ```
+			VAR ok = SELECTEDVALUE ( pbi_cf_options[feasible] ) && SELECTEDVALUE ( pbi_cf_options[safety_ok] )
+			VAR act = SELECTEDVALUE ( pbi_cf_options[activation_hours] )
+			VAR res = SELECTEDVALUE ( pbi_cf_options[residual_fraction] )
+			VAR R = [Hourly Exposure INR]
+			RETURN IF ( NOT ok || R <= 0 || res >= 1 || ISBLANK ( [Switching Cost INR] ), BLANK (), act + [Switching Cost INR] / ( R * ( 1 - res ) ) )
+			```
+		formatString: 0.00
+		lineageTag: bb4b7780-ddca-5c6b-a2de-cea9ba8e1b58
+
+	measure 'Option Rank' = ```
+			VAR me = [Option Cost INR]
+			VAR peers = ADDCOLUMNS ( CALCULATETABLE ( VALUES ( pbi_cf_options[option_id] ), ALLEXCEPT ( pbi_cf_options, pbi_cf_options[service_id] ) ),
+			    "@cost", VAR o = pbi_cf_options[option_id]
+			             RETURN CALCULATE ( [Option Cost INR], ALLEXCEPT ( pbi_cf_options, pbi_cf_options[service_id] ), pbi_cf_options[option_id] = o ) )
+			RETURN IF ( ISBLANK ( me ), BLANK (), COUNTROWS ( FILTER ( peers, NOT ISBLANK ( [@cost] ) && [@cost] < me ) ) + 1 )
+			```
+		formatString: 0
+		lineageTag: e6f49777-adca-5825-9252-1f6e52f94081
+
+	measure 'Decision Label' = ```
+			VAR best = MINX ( VALUES ( pbi_cf_options[option_id] ), [Option Cost INR] )
+			RETURN IF ( NOT HASONEVALUE ( pbi_cf_options[service_id] ), "Select one service",
+			    IF ( ISBLANK ( best ) || best >= [Wait Cost INR], "Waiting is cheapest", "Fallback beats waiting" ) )
+			```
+		lineageTag: f72a1318-68ed-53aa-86d3-d84fdb777952
+
+	column service_id
+		dataType: string
+		lineageTag: 6401bfd7-fd2a-5675-922f-b0727e720016
+		summarizeBy: none
+		sourceColumn: service_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column option_id
+		dataType: string
+		lineageTag: 68eef7fb-658c-5c13-ab68-fb0e5af07660
+		summarizeBy: none
+		sourceColumn: option_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column name
+		dataType: string
+		lineageTag: 7049d69b-09a4-53b8-ba18-d194de01c798
+		summarizeBy: none
+		sourceColumn: name
+
+		annotation SummarizationSetBy = Automatic
+
+	column kind
+		dataType: string
+		lineageTag: 29b23db3-f306-575d-8b55-b8c3c38be4e6
+		summarizeBy: none
+		sourceColumn: kind
+
+		annotation SummarizationSetBy = Automatic
+
+	column activation_hours
+		dataType: double
+		lineageTag: 9ddb672e-ea94-57c8-835c-37cb3d622fc7
+		summarizeBy: none
+		sourceColumn: activation_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column residual_fraction
+		dataType: double
+		lineageTag: 15c211a5-20e2-54f4-9773-8b71312eb51c
+		summarizeBy: none
+		sourceColumn: residual_fraction
+
+		annotation SummarizationSetBy = Automatic
+
+	column switching_amount
+		dataType: double
+		lineageTag: f8b11302-1fca-5574-bac9-316fa74b27fd
+		summarizeBy: none
+		sourceColumn: switching_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column switching_currency
+		dataType: string
+		lineageTag: 93f9c409-b8c0-5907-9868-d8a93eff1ab4
+		summarizeBy: none
+		sourceColumn: switching_currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column feasible
+		dataType: boolean
+		lineageTag: 95ef6517-5dd4-5141-a4cb-3c959356bbb9
+		summarizeBy: none
+		sourceColumn: feasible
+
+		annotation SummarizationSetBy = Automatic
+
+	column safety_ok
+		dataType: boolean
+		lineageTag: 7e7d427a-c1ec-53dc-8bd4-9a6dedc138d8
+		summarizeBy: none
+		sourceColumn: safety_ok
+
+		annotation SummarizationSetBy = Automatic
+
+	column confidence
+		dataType: double
+		lineageTag: 1637c16d-6ba3-5870-81e5-b2a4a1359107
+		summarizeBy: none
+		sourceColumn: confidence
+
+		annotation SummarizationSetBy = Automatic
+
+	column approval_role
+		dataType: string
+		lineageTag: 897f460a-0909-5589-9e93-5536c2a8cbc2
+		summarizeBy: none
+		sourceColumn: approval_role
+
+		annotation SummarizationSetBy = Automatic
+
+	column label
+		dataType: string
+		lineageTag: fe5e9c22-2684-53f5-a120-4d2b67e96066
+		summarizeBy: none
+		sourceColumn: label
+
+		annotation SummarizationSetBy = Automatic
+
+	column exposure_amount
+		dataType: double
+		lineageTag: d5917a80-0576-571a-b578-5714bc52a05d
+		summarizeBy: none
+		sourceColumn: exposure_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column exposure_currency
+		dataType: string
+		lineageTag: ddb15c33-8d7e-5298-ab46-bca08cfc37d3
+		summarizeBy: none
+		sourceColumn: exposure_currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column affected_fraction
+		dataType: double
+		lineageTag: cff81a6e-65bb-5ace-8cdc-35006de97562
+		summarizeBy: none
+		sourceColumn: affected_fraction
+
+		annotation SummarizationSetBy = Automatic
+
+	column switching_fx_rate
+		dataType: double
+		lineageTag: b8683080-7697-534e-ae5c-fd3820235447
+		summarizeBy: none
+		sourceColumn: switching_fx_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column exposure_fx_rate
+		dataType: double
+		lineageTag: 98376b3d-f0b9-52f5-8c39-060695abddf4
+		summarizeBy: none
+		sourceColumn: exposure_fx_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_cf_options = m
+		mode: directQuery
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database),
+					T = Source{[Schema="public",Item="pbi_cf_options"]}[Data]
+				in
+					T
+
+	annotation PBI_ResultType = Table

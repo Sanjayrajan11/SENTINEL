@@ -1,0 +1,29 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	discourageImplicitMeasures
+
+ref table pbi_dim_date
+ref table pbi_dim_vendor
+ref table pbi_dim_node
+ref table pbi_dim_state
+ref table pbi_assets
+ref table pbi_fact_incident
+ref table pbi_vendor_live
+ref table pbi_fact_kev
+ref table pbi_node_state
+ref table pbi_blast
+ref table pbi_decision_ranking
+ref table pbi_sla
+ref table pbi_recommendations
+ref table pbi_source_health
+ref table pbi_ingest_runs
+ref table pbi_cf_options
+ref table pbi_kpi
+ref table pbi_vendor_mttr
+ref table 'Hourly Exposure'
+ref table 'Affected Fraction'
+ref table 'Outage Hours'
+
+ref cultureInfo en-US

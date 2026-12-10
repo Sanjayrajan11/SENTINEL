@@ -1,0 +1,69 @@
+table pbi_dim_node
+	lineageTag: 6a38fb38-612a-5b53-a912-5a358e92a98b
+
+	column node_id
+		dataType: string
+		lineageTag: 624e29e5-6fad-5dc3-b8e5-b61fb7ca54e1
+		summarizeBy: none
+		sourceColumn: node_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column node_name
+		dataType: string
+		lineageTag: bc7b89fe-c9d1-54fc-b42d-06e1d8245770
+		summarizeBy: none
+		sourceColumn: node_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column node_type
+		dataType: string
+		lineageTag: ab2e470b-f070-5ea6-b243-17b277472bd9
+		summarizeBy: none
+		sourceColumn: node_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column mode
+		dataType: string
+		lineageTag: a655bad2-a211-58f1-9e4c-1cab239de0bc
+		summarizeBy: none
+		sourceColumn: mode
+
+		annotation SummarizationSetBy = Automatic
+
+	column vendor_id
+		dataType: string
+		lineageTag: cc5779cd-3b0d-564e-a9f4-9c690feffd76
+		summarizeBy: none
+		sourceColumn: vendor_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column criticality
+		dataType: int64
+		lineageTag: 9a4a1f14-6d55-5bd6-b7db-0b22f68c37bb
+		summarizeBy: none
+		sourceColumn: criticality
+
+		annotation SummarizationSetBy = Automatic
+
+	column sla_restore_hours
+		dataType: double
+		lineageTag: e2e0d082-6eb7-5d15-b3f2-e261e80b13e1
+		summarizeBy: none
+		sourceColumn: sla_restore_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_dim_node = m
+		mode: directQuery
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database),
+					T = Source{[Schema="public",Item="pbi_dim_node"]}[Data]
+				in
+					T
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,204 @@
+table pbi_fact_kev
+	lineageTag: 6d4d1635-9ea0-5caa-8289-e82460576e8b
+
+	measure 'KEV Rows' = COUNTROWS ( pbi_fact_kev )
+		formatString: 0
+		lineageTag: 72f6c84d-f0b1-597c-b090-324800c0d8c5
+
+	measure 'KEV Past CISA Due' = CALCULATE ( COUNTROWS ( pbi_fact_kev ), pbi_fact_kev[clock_status] = "OVERDUE" ) + 0
+		formatString: 0
+		lineageTag: d689dafc-99c3-5efc-99e6-2d7ca7bc23ea
+
+	measure 'KEV Due 14d' = CALCULATE ( COUNTROWS ( pbi_fact_kev ), pbi_fact_kev[clock_status] IN { "DUE_7D", "DUE_14D" } ) + 0
+		formatString: 0
+		lineageTag: f68321d2-5c92-5fdf-aca7-a4357e187f44
+
+	measure 'KEV Known Ransomware' = CALCULATE ( COUNTROWS ( pbi_fact_kev ), pbi_fact_kev[ransomware_use] = "Known" ) + 0
+		formatString: 0
+		lineageTag: a84fa4a3-9aaf-50b4-b610-1f40328f8130
+
+	measure 'Avg Impact Score' = AVERAGE ( pbi_fact_kev[impact_score] )
+		formatString: 0.0
+		lineageTag: 7f9e3e4e-6286-5a0c-b2a0-ebf5d00b2caa
+
+	column service_id
+		dataType: string
+		lineageTag: 034b743c-e506-552f-a3b9-1fb4e5ae2519
+		summarizeBy: none
+		sourceColumn: service_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_name
+		dataType: string
+		lineageTag: d80f0bba-51dd-5243-8c9d-9d104ed86534
+		summarizeBy: none
+		sourceColumn: service_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column criticality
+		dataType: int64
+		lineageTag: c9815c9e-3684-5478-a6d6-5fd23282d663
+		summarizeBy: none
+		sourceColumn: criticality
+
+		annotation SummarizationSetBy = Automatic
+
+	column cve_id
+		dataType: string
+		lineageTag: 55c3b5df-ee74-5675-949c-0c62edc4da20
+		summarizeBy: none
+		sourceColumn: cve_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column vendor_project
+		dataType: string
+		lineageTag: 6e8f1180-4b75-5af0-a257-4fa238cf9bcc
+		summarizeBy: none
+		sourceColumn: vendor_project
+
+		annotation SummarizationSetBy = Automatic
+
+	column product
+		dataType: string
+		lineageTag: b75047e9-7f8a-5f3b-b25a-8eba863f81f5
+		summarizeBy: none
+		sourceColumn: product
+
+		annotation SummarizationSetBy = Automatic
+
+	column vuln_name
+		dataType: string
+		lineageTag: 3cb9f01c-8114-5873-9bcc-233a91883fea
+		summarizeBy: none
+		sourceColumn: vuln_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_added
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 2f26842f-1664-5554-b858-a2d408407116
+		summarizeBy: none
+		sourceColumn: date_added
+
+		annotation SummarizationSetBy = Automatic
+
+	column due_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 33106b1f-2a2e-5cb5-b1b0-592cb457a069
+		summarizeBy: none
+		sourceColumn: due_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column ransomware_use
+		dataType: string
+		lineageTag: 26dd05bb-baf1-57d6-a4a6-284bf26bdeee
+		summarizeBy: none
+		sourceColumn: ransomware_use
+
+		annotation SummarizationSetBy = Automatic
+
+	column required_action
+		dataType: string
+		lineageTag: e7aa4a7d-e75c-5457-a728-544bf844075c
+		summarizeBy: none
+		sourceColumn: required_action
+
+		annotation SummarizationSetBy = Automatic
+
+	column cvss_score
+		dataType: double
+		lineageTag: a3f611f5-af85-56d7-8710-81d1d972e2a5
+		summarizeBy: none
+		sourceColumn: cvss_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column cvss_severity
+		dataType: string
+		lineageTag: 22961660-dd5a-5b4c-8a19-d5fa45394a3f
+		summarizeBy: none
+		sourceColumn: cvss_severity
+
+		annotation SummarizationSetBy = Automatic
+
+	column cvss_version
+		dataType: string
+		lineageTag: 5f789d63-95e7-5f75-8d3a-3955886ad593
+		summarizeBy: none
+		sourceColumn: cvss_version
+
+		annotation SummarizationSetBy = Automatic
+
+	column epss
+		dataType: double
+		lineageTag: 0a6468fb-4e13-51a3-8e92-f09a4e095ab9
+		summarizeBy: none
+		sourceColumn: epss
+
+		annotation SummarizationSetBy = Automatic
+
+	column epss_percentile
+		dataType: double
+		lineageTag: 381189ee-ced7-5bcb-9280-08cca1ad146f
+		summarizeBy: none
+		sourceColumn: epss_percentile
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_left
+		dataType: int64
+		lineageTag: b54722d2-de1d-57da-bfd1-03571ed5a56c
+		summarizeBy: none
+		sourceColumn: days_left
+
+		annotation SummarizationSetBy = Automatic
+
+	column clock_status
+		dataType: string
+		lineageTag: 5070fae0-0e81-5777-801a-18b7b606fab6
+		summarizeBy: none
+		sourceColumn: clock_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column added_date_key
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 2525fde8-0887-547e-8033-f38762e95fc4
+		summarizeBy: none
+		sourceColumn: added_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column impact_score
+		dataType: double
+		lineageTag: d6308ab6-3671-5325-a987-cb547798b2aa
+		summarizeBy: none
+		sourceColumn: impact_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column score_status
+		dataType: string
+		lineageTag: 18000186-5674-5336-ba16-c274db006238
+		summarizeBy: none
+		sourceColumn: score_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_fact_kev = m
+		mode: directQuery
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database),
+					T = Source{[Schema="public",Item="pbi_fact_kev"]}[Data]
+				in
+					T
+
+	annotation PBI_ResultType = Table

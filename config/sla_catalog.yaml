@@ -1,0 +1,80 @@
+# Published vendor SLA terms. Only officially published terms with a source link; everything else is UNKNOWN.
+# Observed downtime in SENTINEL comes from public status feeds; it is NOT the vendor's official SLA measurement.
+entries:
+  - id: aws_ec2_region
+    vendor: aws
+    service: "Amazon EC2 - Region-Level SLA (instances in 2+ AZs)"
+    match: ["ec2"]
+    status: PUBLISHED
+    source_url: "https://aws.amazon.com/compute/sla/"
+    terms_dated: "2022-05-25"
+    retrieved: "2026-12-10"
+    commitment_pct: 99.99
+    tiers:   # [lower_bound_inclusive, upper_bound_exclusive, credit_pct]
+      - [99.0, 99.99, 10]
+      - [95.0, 99.0, 30]
+      - [0.0, 95.0, 100]
+    claim_window: {rule: end_of_second_billing_cycle_after_incident}
+    min_credit: {amount: 1, currency: USD, rule: "credit issued only if greater than USD 1 for the billing cycle"}
+    claim_must_include: ["dates and times of each incident", "affected region", "resource IDs", "request logs documenting the errors"]
+  - id: aws_ec2_instance
+    vendor: aws
+    service: "Amazon EC2 - Instance-Level SLA"
+    match: ["ec2"]
+    status: PUBLISHED
+    source_url: "https://aws.amazon.com/compute/sla/"
+    terms_dated: "2022-05-25"
+    retrieved: "2026-12-10"
+    commitment_pct: 99.5
+    tiers:
+      - [99.0, 99.5, 10]
+      - [95.0, 99.0, 30]
+      - [0.0, 95.0, 100]
+    claim_window: {rule: end_of_second_billing_cycle_after_incident}
+    min_credit: {amount: 1, currency: USD, rule: "credit issued only if greater than USD 1 for the billing cycle"}
+    claim_must_include: ["dates and times of each incident", "region and AZ", "resource IDs", "logs needed for validation"]
+  - id: gcp_gce_multizone
+    vendor: gcp
+    service: "Google Compute Engine - Instances in Multiple Zones (Premium Tier, regions excl. Stockholm)"
+    match: ["Google Compute Engine"]
+    status: PUBLISHED
+    source_url: "https://cloud.google.com/compute/sla"
+    terms_dated: "2026-10-14"
+    retrieved: "2026-12-10"
+    commitment_pct: 99.99
+    tiers:
+      - [99.0, 99.99, 10]
+      - [95.0, 99.0, 25]
+      - [0.0, 95.0, 100]
+    claim_window: {rule: days_after_eligibility, days: 60}
+    max_credit_rule: "aggregate credits in a month never exceed the amount paid for the covered service in that month"
+    claim_must_include: ["log files showing the Downtime Periods", "date and time of each Downtime Period"]
+  - id: gcp_gce_single_other
+    vendor: gcp
+    service: "Google Compute Engine - Single Instance, all other families"
+    match: ["Google Compute Engine"]
+    status: PUBLISHED
+    source_url: "https://cloud.google.com/compute/sla"
+    terms_dated: "2026-10-14"
+    retrieved: "2026-12-10"
+    commitment_pct: 99.9
+    tiers:
+      - [95.0, 99.9, 10]
+      - [90.0, 95.0, 25]
+      - [0.0, 90.0, 100]
+    claim_window: {rule: days_after_eligibility, days: 60}
+    max_credit_rule: "aggregate credits in a month never exceed the amount paid for the covered service in that month"
+    claim_must_include: ["log files showing the Downtime Periods", "date and time of each Downtime Period"]
+  - id: azure_vm_zones
+    vendor: azure
+    service: "Azure Virtual Machines - 2+ Availability Zones"
+    status: UNVERIFIED
+    source_url: "https://www.microsoft.com/licensing/docs/view/Service-Level-Agreements-SLA-for-Online-Services"
+    note: "Official global SLA is a downloadable document (WW, 1 Dec 2026) that could not be read automatically. Credit = UNKNOWN until the owner verifies the tiers from that document."
+  - {id: github_enterprise, vendor: github, service: "GitHub", status: UNKNOWN, note: "SLA applies to enterprise contracts only; enter your own contract SLA"}
+  - {id: cloudflare_enterprise, vendor: cloudflare, service: "Cloudflare", status: UNKNOWN, note: "SLA depends on plan/contract; enter your own contract SLA"}
+  - {id: jira_cloud, vendor: jira, service: "Jira Cloud", status: UNKNOWN, note: "SLA depends on plan/contract (Premium/Enterprise); enter your own contract SLA"}
+  - {id: atlassian_cloud, vendor: atlassian, service: "Atlassian Cloud", status: UNKNOWN, note: "SLA depends on plan/contract; enter your own contract SLA"}
+  - {id: slack_plan, vendor: slack, service: "Slack", status: UNKNOWN, note: "SLA depends on plan/contract; enter your own contract SLA"}
+  - {id: openai_api, vendor: openai, service: "OpenAI API", status: UNKNOWN, note: "SLA depends on contract; enter your own contract SLA"}
+  - {id: zoom_plan, vendor: zoom, service: "Zoom", status: UNKNOWN, note: "SLA depends on plan/contract; enter your own contract SLA"}

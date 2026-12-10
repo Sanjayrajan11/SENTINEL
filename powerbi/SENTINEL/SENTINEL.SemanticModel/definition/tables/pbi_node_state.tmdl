@@ -1,0 +1,122 @@
+table pbi_node_state
+	lineageTag: 0d2a55f0-52c9-5b82-a789-cbc503fc14c3
+
+	measure 'Node Risk Image' = LOOKUPVALUE ( pbi_assets[data_uri], pbi_assets[asset_key], SELECTEDVALUE ( pbi_node_state[risk_asset_key], "risk_unknown" ) )
+		dataCategory: ImageUrl
+		lineageTag: 5285bb44-72a3-5d00-936d-cff5ec15fdd4
+
+	measure 'Services Not OK' = CALCULATE ( COUNTROWS ( pbi_node_state ), pbi_node_state[node_type] = "service", NOT pbi_node_state[state] IN { "HEALTHY", "NO_REPORTED_ISSUE" } ) + 0
+		formatString: 0
+		lineageTag: d6d6065d-18d3-530c-8b45-958d078d7e6d
+
+	measure 'Twin Computed At' = MAX ( pbi_node_state[computed_at] )
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 7f1faad4-ece6-5f47-bb87-d791b15ef0aa
+
+	column node_id
+		dataType: string
+		lineageTag: 10b03af1-9e69-552c-852c-570551ff85a5
+		summarizeBy: none
+		sourceColumn: node_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column node_name
+		dataType: string
+		lineageTag: 9b42a930-188d-57d3-82b7-8e99e5ce85fd
+		summarizeBy: none
+		sourceColumn: node_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column node_type
+		dataType: string
+		lineageTag: 4504758b-f0bc-5e82-93da-5aee8f7155d3
+		summarizeBy: none
+		sourceColumn: node_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column state
+		dataType: string
+		lineageTag: 4338edc7-879a-594f-aca1-481e85084ca5
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	column classification
+		dataType: string
+		lineageTag: e2ea0a23-0efc-592e-a38f-ff6214182e84
+		summarizeBy: none
+		sourceColumn: classification
+
+		annotation SummarizationSetBy = Automatic
+
+	column depth
+		dataType: int64
+		lineageTag: 54efd3bd-2530-5d5b-9c36-c7bd86ae6f77
+		summarizeBy: none
+		sourceColumn: depth
+
+		annotation SummarizationSetBy = Automatic
+
+	column redundancy_in_use
+		dataType: boolean
+		lineageTag: c05c2591-ff2d-5126-9656-82927806e559
+		summarizeBy: none
+		sourceColumn: redundancy_in_use
+
+		annotation SummarizationSetBy = Automatic
+
+	column root_causes
+		dataType: string
+		lineageTag: f7b6f461-0bfd-54f6-8888-2409a7024da9
+		summarizeBy: none
+		sourceColumn: root_causes
+
+		annotation SummarizationSetBy = Automatic
+
+	column unknown_inputs
+		dataType: string
+		lineageTag: c721e3cc-38ab-59e8-82e5-c4150796ab20
+		summarizeBy: none
+		sourceColumn: unknown_inputs
+
+		annotation SummarizationSetBy = Automatic
+
+	column state_rank
+		dataType: int64
+		lineageTag: e54b6bde-aaf0-5f02-b848-041b9bbd75a9
+		summarizeBy: none
+		sourceColumn: state_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_asset_key
+		dataType: string
+		lineageTag: f357d2fc-35ab-5a22-9279-649acc3dbd95
+		summarizeBy: none
+		sourceColumn: risk_asset_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column computed_at
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 8a072186-4292-5ebe-ad73-3e3842ee2777
+		summarizeBy: none
+		sourceColumn: computed_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_node_state = m
+		mode: directQuery
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database),
+					T = Source{[Schema="public",Item="pbi_node_state"]}[Data]
+				in
+					T
+
+	annotation PBI_ResultType = Table

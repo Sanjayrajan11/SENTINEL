@@ -1,0 +1,28 @@
+{
+  "name": "SENTINEL midnight",
+  "dataColors": [
+    "#22D3EE",
+    "#F59E0B",
+    "#10B981",
+    "#EF4444",
+    "#A78BFA",
+    "#38BDF8",
+    "#F97316",
+    "#5EEAD4"
+  ],
+  "background": "#0B1426",
+  "foreground": "#E6EDF7",
+  "tableAccent": "#22D3EE",
+  "good": "#10B981",
+  "neutral": "#F59E0B",
+  "bad": "#EF4444",
+  "textClasses": {
+    "title": {
+      "color": "#E6EDF7",
+      "fontFace": "Segoe UI Semibold"
+    },
+    "label": {
+      "color": "#8EA3C4"
+    }
+  }
+}

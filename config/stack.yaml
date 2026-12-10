@@ -1,0 +1,56 @@
+# SENTINEL stack configuration - LABELLED SAMPLE.
+# Real vendor names, HYPOTHETICAL relationships and clients. It never describes a real company and contains no incidents.
+# Replace with your own stack. Live state always comes from the database (observed data), never from this file.
+meta:
+  label: "SAMPLE CONFIGURATION - real vendor names, hypothetical relationships, fictional company. Replace with your own."
+  company: "Sample IT services company (fictional)"
+  timezone: "Asia/Kolkata"
+  data_status: "PROVISIONAL - Module A acceptance pending"   # set to "VERIFIED" once Module A passes
+
+# Leaf nodes: one live vendor component each. 'match' = case-insensitive substrings looked up in
+# vendor component names, incident component lists, incident titles and feed GUIDs of that vendor.
+components:
+  - {id: gh_git,      vendor: github,     name: "GitHub Git Operations",    match: ["Git Operations"]}
+  - {id: gh_actions,  vendor: github,     name: "GitHub Actions",           match: ["Actions"]}
+  - {id: gh_api,      vendor: github,     name: "GitHub API Requests",      match: ["API Requests"]}
+  - {id: cf_cdn,      vendor: cloudflare, name: "Cloudflare CDN/Cache",     match: ["CDN/Cache", "CDN"]}
+  - {id: cf_dns,      vendor: cloudflare, name: "Cloudflare DNS",           match: ["Authoritative DNS", "DNS"]}
+  - {id: cf_access,   vendor: cloudflare, name: "Cloudflare Access",        match: ["Access"]}
+  - {id: aws_ec2_bom, vendor: aws,        name: "AWS EC2 ap-south-1",       match: ["ec2-ap-south-1", "Elastic Compute Cloud (Mumbai)"]}
+  - {id: aws_rds_bom, vendor: aws,        name: "AWS RDS ap-south-1",       match: ["rds-ap-south-1", "Relational Database Service (Mumbai)"]}
+  - {id: gcp_gce,     vendor: gcp,        name: "Google Compute Engine",    match: ["Google Compute Engine"]}
+  - {id: gcp_sql,     vendor: gcp,        name: "Google Cloud SQL",         match: ["Google Cloud SQL", "Cloud SQL"]}
+  - {id: slack_msg,   vendor: slack,      name: "Slack Messaging",          match: ["Messaging"]}
+  - {id: zoom_meet,   vendor: zoom,       name: "Zoom Meetings",            match: ["Meetings"]}
+  - {id: openai_api,  vendor: openai,     name: "OpenAI API",               match: ["API", "Chat Completions", "Responses"]}
+  - {id: jira,        vendor: jira,       name: "Jira (view + create/edit)", match: ["Viewing content", "Create and edit"]}   # jira-software.status.atlassian.com components
+
+# Internal nodes. mode ALL = needs every dependency (AND). mode ANY = redundant, works if one dependency works (OR).
+# criticality: 1 low, 2 medium, 3 high (business importance, a user assumption).
+nodes:
+  - {id: edge,      name: "Edge (CDN + DNS)",                 mode: ALL, depends_on: [cf_cdn, cf_dns],       criticality: 3}
+  - {id: compute,   name: "Compute (AWS primary, GCP standby)", mode: ANY, depends_on: [aws_ec2_bom, gcp_gce], criticality: 3}
+  - {id: database,  name: "Database (RDS primary, Cloud SQL standby)", mode: ANY, depends_on: [aws_rds_bom, gcp_sql], criticality: 3}
+  - {id: payments,  name: "Payments",       type: service, mode: ALL, depends_on: [edge, compute, database], criticality: 3}
+  - {id: auth,      name: "Auth",           type: service, mode: ALL, depends_on: [cf_access, compute, database], criticality: 3}
+  - {id: cicd,      name: "CI/CD",          type: service, mode: ALL, depends_on: [gh_git, gh_actions], criticality: 2}
+  - {id: ai_assist, name: "AI Assist",      type: service, mode: ALL, depends_on: [openai_api, compute],   criticality: 1}
+  - {id: collab,    name: "Team Collaboration", type: service, mode: ANY, depends_on: [slack_msg, zoom_meet], criticality: 1}
+  - {id: delivery,  name: "Delivery Tracking",  type: service, mode: ALL, depends_on: [jira],             criticality: 2}
+
+# Hypothetical client projects. sla_restore_hours = contractual restore target (assumption).
+clients:
+  - {id: client_retail,  name: "Client A - retail checkout (hypothetical)",   depends_on: [payments, auth],          sla_restore_hours: 4}
+  - {id: client_bank,    name: "Client B - banking portal (hypothetical)",    depends_on: [auth, database, delivery], sla_restore_hours: 2}
+  - {id: client_saas,    name: "Client C - SaaS release train (hypothetical)", depends_on: [cicd, delivery, ai_assist], sla_restore_hours: 8}
+
+# Software inventory for KEV matching (vendor = KEV vendorProject, product = substring of KEV product).
+software:
+  - {service: edge,     vendor: "Cisco",     product: "IOS XE"}
+  - {service: auth,     vendor: "Fortinet",  product: "FortiOS"}
+  - {service: auth,     vendor: "Ivanti",    product: "Connect Secure"}
+  - {service: auth,     vendor: "Microsoft", product: "Windows"}
+  - {service: delivery, vendor: "Atlassian", product: "Confluence"}
+  - {service: cicd,     vendor: "Jenkins",   product: "Jenkins"}
+  - {service: compute,  vendor: "VMware",    product: "vCenter"}
+  - {service: payments, vendor: "Apache",    product: "Tomcat"}

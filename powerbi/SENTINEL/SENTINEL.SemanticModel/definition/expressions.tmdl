@@ -1,0 +1,9 @@
+expression Server = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0e9d5b42-f2b2-5a9c-9227-9477c7bc1751
+
+	annotation PBI_ResultType = Text
+
+expression Database = "sentinel" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1195ac1d-143e-55d5-a72a-1257f496f01c
+
+	annotation PBI_ResultType = Text

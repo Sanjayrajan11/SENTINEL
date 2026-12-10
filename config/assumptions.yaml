@@ -1,0 +1,40 @@
+# EXAMPLE ASSUMPTIONS - replace with your own. Never shown as observed data.
+label: "example assumption, replace with your own"
+# Scenario exposure inputs per service (INR per hour of full outage, share of that value actually affected).
+exposure:
+  payments:  {amount: 250000, currency: INR, affected_fraction: 0.8}
+  auth:      {amount: 120000, currency: INR, affected_fraction: 1.0}
+  cicd:      {amount: 400,    currency: USD, affected_fraction: 0.5}   # USD example: converted with a dated rate, shown in both currencies
+  ai_assist: {amount: 15000,  currency: INR, affected_fraction: 0.3}
+  collab:    {amount: 10000,  currency: INR, affected_fraction: 0.2}
+  delivery:  {amount: 30000,  currency: INR, affected_fraction: 0.4}
+# Counterfactual options per service. 'wait' is implicit. Costs are one-time switching costs.
+# activation_hours: time to put the option in place (full exposure meanwhile).
+# residual_fraction: share of exposure that still remains once the option is active (0 = fully protected).
+options:
+  payments:
+    - {id: fallback_gcp, name: "Fail over payments to GCP standby (approved runbook)", kind: fallback,
+       activation_hours: 0.5, residual_fraction: 0.1, switching_cost: {amount: 40000, currency: INR},
+       feasible: true, safety_ok: true, confidence: 0.7, approval_role: "Delivery Head",
+       rollback: ["Freeze new deployments", "Switch DNS weight back to primary", "Reconcile transactions written on standby"]}
+    - {id: partial_queue, name: "Queue orders and process after recovery (partial continuity)", kind: partial,
+       activation_hours: 0.25, residual_fraction: 0.45, switching_cost: {amount: 5000, currency: INR},
+       feasible: true, safety_ok: true, confidence: 0.8, approval_role: "Account Manager",
+       rollback: ["Disable queue banner", "Drain queue in order", "Confirm no duplicate charges"]}
+  cicd:
+    - {id: self_hosted_runner, name: "Move builds to self-hosted runners", kind: fallback,
+       activation_hours: 1.0, residual_fraction: 0.2, switching_cost: {amount: 150, currency: USD},
+       feasible: true, safety_ok: true, confidence: 0.6, approval_role: "Engineering Manager",
+       rollback: ["Re-point workflows to hosted runners", "Stop self-hosted runners"]}
+  auth:
+    - {id: break_glass, name: "Break-glass local login for critical staff", kind: partial,
+       activation_hours: 0.25, residual_fraction: 0.6, switching_cost: {amount: 0, currency: INR},
+       feasible: true, safety_ok: false, confidence: 0.9, approval_role: "CISO",
+       safety_note: "Weakens access control; excluded from ranking unless security approves",
+       rollback: ["Disable break-glass accounts", "Rotate their credentials"]}
+# Expected remaining outage when no observed MTTR exists for the vendor (hours).
+default_remaining_outage_hours: 2.0
+# Monthly contract spend per SLA-covered service (for SLA credit estimates). Example only.
+contract_spend:
+  aws_ec2_region: {amount: 3500, currency: USD}
+  gcp_gce_multizone: {amount: 2200, currency: USD}

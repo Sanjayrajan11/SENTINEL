@@ -1,0 +1,133 @@
+table pbi_sla
+	lineageTag: 6e236fc1-6ab9-5d97-9911-d8067d803e7e
+
+	measure 'Estimated Credit INR' = SUM ( pbi_sla[credit_inr] )
+		formatString: \₹ #,0
+		lineageTag: 366df596-d09d-52af-8340-407c3bba9619
+
+	measure 'SLA Rows Unknown' = CALCULATE ( COUNTROWS ( pbi_sla ), pbi_sla[status] = "UNKNOWN" ) + 0
+		formatString: 0
+		lineageTag: 4a845728-7197-5f19-ada2-880ff42d7812
+
+	column sla_id
+		dataType: string
+		lineageTag: d2787eb0-1dbf-593f-867d-44864d0a02fa
+		summarizeBy: none
+		sourceColumn: sla_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: string
+		lineageTag: b0cbdf0b-1bdc-516c-86b3-a443435ed73e
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: ed331ae8-4f48-5711-821a-48a0297d9744
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column uptime_pct
+		dataType: double
+		lineageTag: bbb05920-b724-5e76-91cf-be162851a026
+		summarizeBy: none
+		sourceColumn: uptime_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column credit_pct
+		dataType: double
+		lineageTag: b44be1fb-8f7d-5e48-b00f-d8c5ec2050cd
+		summarizeBy: none
+		sourceColumn: credit_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column credit_inr
+		dataType: double
+		lineageTag: e14d8f31-03a5-54d5-9d8a-d1bf87ead67e
+		summarizeBy: none
+		sourceColumn: credit_inr
+
+		annotation SummarizationSetBy = Automatic
+
+	column eligibility
+		dataType: string
+		lineageTag: 2d9be0fc-d166-5cbc-85cc-916a06226fd5
+		summarizeBy: none
+		sourceColumn: eligibility
+
+		annotation SummarizationSetBy = Automatic
+
+	column claim_deadline
+		dataType: string
+		lineageTag: e0099baa-0317-56c1-9541-c574b97e854d
+		summarizeBy: none
+		sourceColumn: claim_deadline
+
+		annotation SummarizationSetBy = Automatic
+
+	column downtime_basis
+		dataType: string
+		lineageTag: d696f439-fa8f-5670-bb21-63953a7cea4f
+		summarizeBy: none
+		sourceColumn: downtime_basis
+
+		annotation SummarizationSetBy = Automatic
+
+	column reason
+		dataType: string
+		lineageTag: 93113c24-23ab-542a-8c61-6ac0ba5a5ca4
+		summarizeBy: none
+		sourceColumn: reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column vendor_id
+		dataType: string
+		lineageTag: a1d1346a-ff43-5780-9b14-cfd9b8acde08
+		summarizeBy: none
+		sourceColumn: vendor_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column service
+		dataType: string
+		lineageTag: 626727d2-6708-53fe-9127-06d3e1ee0af4
+		summarizeBy: none
+		sourceColumn: service
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_url
+		dataType: string
+		lineageTag: b482974f-88e1-5b12-968a-ae8413679403
+		summarizeBy: none
+		sourceColumn: source_url
+
+		annotation SummarizationSetBy = Automatic
+
+	column label
+		dataType: string
+		lineageTag: 8a332e87-4a3f-57c4-8de5-7c175b695a53
+		summarizeBy: none
+		sourceColumn: label
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_sla = m
+		mode: directQuery
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database),
+					T = Source{[Schema="public",Item="pbi_sla"]}[Data]
+				in
+					T
+
+	annotation PBI_ResultType = Table

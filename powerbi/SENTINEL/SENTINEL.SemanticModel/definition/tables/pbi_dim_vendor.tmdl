@@ -1,0 +1,45 @@
+table pbi_dim_vendor
+	lineageTag: 312b4659-3d22-5efe-9d44-f7bf36af175c
+
+	column vendor_id
+		dataType: string
+		lineageTag: e7e44328-b731-5f56-a799-a2515854f355
+		summarizeBy: none
+		sourceColumn: vendor_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column vendor_name
+		dataType: string
+		lineageTag: 9a4918c1-4ec7-59fe-967d-d6191fb4d6cd
+		summarizeBy: none
+		sourceColumn: vendor_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: ff6f4cc4-58dc-53e0-a7f5-28c3e3fb6fee
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column provider_asset_key
+		dataType: string
+		lineageTag: 971e1c51-4cb0-517f-a08c-1068f3d3a3d0
+		summarizeBy: none
+		sourceColumn: provider_asset_key
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_dim_vendor = m
+		mode: directQuery
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database),
+					T = Source{[Schema="public",Item="pbi_dim_vendor"]}[Data]
+				in
+					T
+
+	annotation PBI_ResultType = Table

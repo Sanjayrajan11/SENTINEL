@@ -1,0 +1,24 @@
+table 'Outage Hours'
+	lineageTag: e1063f4b-081f-5ccd-9d75-2dfaae32ea05
+
+	measure 'Outage Hours Value' = SELECTEDVALUE ( 'Outage Hours'[Outage Hours], 3 )
+		lineageTag: d11736ab-7324-5f27-8c98-2384c6d4e0ff
+
+	column 'Outage Hours'
+		dataType: double
+		lineageTag: 78b45115-c8de-5f38-9348-2667fb09d03a
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+					"version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Outage Hours' = calculated
+		mode: import
+		source = GENERATESERIES(0, 24, 0.25)
+
+	annotation PBI_Id = d699a278e15954148d217103b8d46fdd

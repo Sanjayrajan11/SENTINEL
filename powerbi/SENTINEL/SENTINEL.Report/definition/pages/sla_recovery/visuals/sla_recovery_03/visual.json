@@ -1,0 +1,287 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "sla_recovery_03",
+  "position": {
+    "x": 24,
+    "y": 186,
+    "z": 100,
+    "width": 1232,
+    "height": 514,
+    "tabOrder": 100
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_sla"
+                    }
+                  },
+                  "Property": "service"
+                }
+              },
+              "queryRef": "pbi_sla.service",
+              "nativeQueryRef": "service"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_sla"
+                    }
+                  },
+                  "Property": "month"
+                }
+              },
+              "queryRef": "pbi_sla.month",
+              "nativeQueryRef": "month"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_sla"
+                    }
+                  },
+                  "Property": "status"
+                }
+              },
+              "queryRef": "pbi_sla.status",
+              "nativeQueryRef": "status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_sla"
+                    }
+                  },
+                  "Property": "uptime_pct"
+                }
+              },
+              "queryRef": "pbi_sla.uptime_pct",
+              "nativeQueryRef": "uptime_pct"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_sla"
+                    }
+                  },
+                  "Property": "credit_pct"
+                }
+              },
+              "queryRef": "pbi_sla.credit_pct",
+              "nativeQueryRef": "credit_pct"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_sla"
+                    }
+                  },
+                  "Property": "credit_inr"
+                }
+              },
+              "queryRef": "pbi_sla.credit_inr",
+              "nativeQueryRef": "credit_inr"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_sla"
+                    }
+                  },
+                  "Property": "eligibility"
+                }
+              },
+              "queryRef": "pbi_sla.eligibility",
+              "nativeQueryRef": "eligibility"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_sla"
+                    }
+                  },
+                  "Property": "claim_deadline"
+                }
+              },
+              "queryRef": "pbi_sla.claim_deadline",
+              "nativeQueryRef": "claim_deadline"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_sla"
+                    }
+                  },
+                  "Property": "downtime_basis"
+                }
+              },
+              "queryRef": "pbi_sla.downtime_basis",
+              "nativeQueryRef": "downtime_basis"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_sla"
+                    }
+                  },
+                  "Property": "reason"
+                }
+              },
+              "queryRef": "pbi_sla.reason",
+              "nativeQueryRef": "reason"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "grid": [
+        {
+          "properties": {
+            "imageHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "36D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Credit eligibility, estimated credit and claim window'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E6EDF7'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#111D35'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1E2C4D'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'SLA rows with uptime, tier, credit, eligibility, claim deadline and basis'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,182 @@
+table pbi_kpi
+	lineageTag: bee614ce-4ebf-53cf-bd13-a81ea82b33c1
+
+	measure 'Clients Impacted' = MAX ( pbi_kpi[clients_impacted] )
+		formatString: 0
+		lineageTag: c6b9754a-a7bc-5e42-8912-1f353e0a49f9
+
+	measure 'Clients Total' = MAX ( pbi_kpi[clients_total] )
+		formatString: 0
+		lineageTag: 4dad91f7-a98c-5e8e-908f-1e4548a27b40
+
+	measure 'Clients Impacted Label' = FORMAT ( [Clients Impacted], "0" ) & " / " & FORMAT ( [Clients Total], "0" )
+		lineageTag: 9a79d351-f9b6-5806-8736-ac458eec7c8a
+
+	measure 'Services Impacted' = MAX ( pbi_kpi[services_impacted] )
+		formatString: 0
+		lineageTag: fb6a6ab2-2fe6-5ca2-b8e1-4ec294b9fd7b
+
+	measure 'Active Incidents' = MAX ( pbi_kpi[active_incidents] )
+		formatString: 0
+		lineageTag: 6d459e54-ddd4-597f-b3c9-b13c6501b3eb
+
+	measure 'KEV Matches' = MAX ( pbi_kpi[kev_matches] )
+		formatString: 0
+		lineageTag: baf8fc05-1c42-5ef3-b5ec-b9f9528f7c39
+
+	measure 'KEV Added 30d' = MAX ( pbi_kpi[kev_added_30d] )
+		formatString: 0
+		lineageTag: 0f788187-12f7-5d0e-8181-71f81acf9e12
+
+	measure 'Sources OK' = MAX ( pbi_kpi[sources_ok] )
+		formatString: 0
+		lineageTag: e755c0c2-d9ec-57e2-9d82-3dbabb8a8891
+
+	measure 'Sources Total' = MAX ( pbi_kpi[sources_total] )
+		formatString: 0
+		lineageTag: 737803f3-03fc-5eab-8de4-a240f6f6412c
+
+	measure 'Sources Healthy Label' = FORMAT ( [Sources OK], "0" ) & " / " & FORMAT ( [Sources Total], "0" )
+		lineageTag: 98300310-42f9-53e8-86e4-b63e77d5ec3c
+
+	measure 'Last Ingest' = MAX ( pbi_kpi[last_ingest_at] )
+		formatString: dd mmm hh:nn
+		lineageTag: b2047fac-8aef-5f35-998f-6d679ddaa1ad
+
+	measure 'Last Engine Run' = MAX ( pbi_kpi[last_engine_at] )
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: de915f0d-84a4-5dfa-8cb6-32043216cf9f
+
+	measure 'Queried At' = MAX ( pbi_kpi[queried_at] )
+		formatString: hh:nn:ss
+		lineageTag: 063f168e-2cc4-58ce-a6d3-91163798d635
+
+	measure 'Page Image command_center' = LOOKUPVALUE ( pbi_assets[data_uri], pbi_assets[asset_key], "page_command_center" )
+		dataCategory: ImageUrl
+		lineageTag: 5e97e134-c52b-51f5-917c-decc98d89b9a
+
+	measure 'Page Image cloud_vendor' = LOOKUPVALUE ( pbi_assets[data_uri], pbi_assets[asset_key], "page_cloud_vendor" )
+		dataCategory: ImageUrl
+		lineageTag: 8b6724b7-9588-5eb0-8181-480ff299be26
+
+	measure 'Page Image digital_twin' = LOOKUPVALUE ( pbi_assets[data_uri], pbi_assets[asset_key], "page_digital_twin" )
+		dataCategory: ImageUrl
+		lineageTag: 0699bfe6-2d8e-5583-9910-f93e5559eb28
+
+	measure 'Page Image cyber_risk' = LOOKUPVALUE ( pbi_assets[data_uri], pbi_assets[asset_key], "page_cyber_risk" )
+		dataCategory: ImageUrl
+		lineageTag: 03eaaa9d-185d-5385-bf8d-119116deb34e
+
+	measure 'Page Image counterfactual' = LOOKUPVALUE ( pbi_assets[data_uri], pbi_assets[asset_key], "page_counterfactual" )
+		dataCategory: ImageUrl
+		lineageTag: f77ca9cb-b47b-5d61-9d44-019bd1929ad6
+
+	measure 'Page Image sla_recovery' = LOOKUPVALUE ( pbi_assets[data_uri], pbi_assets[asset_key], "page_sla_recovery" )
+		dataCategory: ImageUrl
+		lineageTag: 1e2fed2e-ae22-5ab4-a8f4-e3c225a30364
+
+	measure 'Page Image data_reliability' = LOOKUPVALUE ( pbi_assets[data_uri], pbi_assets[asset_key], "page_data_reliability" )
+		dataCategory: ImageUrl
+		lineageTag: 1d809069-2762-5c50-a78c-69d391d6511a
+
+	column clients_impacted
+		dataType: int64
+		lineageTag: 17f262e2-2595-5d3f-ba11-435164cd17fc
+		summarizeBy: none
+		sourceColumn: clients_impacted
+
+		annotation SummarizationSetBy = Automatic
+
+	column clients_total
+		dataType: int64
+		lineageTag: 6208cd13-99e1-509a-a272-a3a9e146a351
+		summarizeBy: none
+		sourceColumn: clients_total
+
+		annotation SummarizationSetBy = Automatic
+
+	column services_impacted
+		dataType: int64
+		lineageTag: 64ce3b91-acb9-59cf-ad96-dd5e69a4534a
+		summarizeBy: none
+		sourceColumn: services_impacted
+
+		annotation SummarizationSetBy = Automatic
+
+	column active_incidents
+		dataType: int64
+		lineageTag: 84db0133-da20-5155-bae1-826f042420f8
+		summarizeBy: none
+		sourceColumn: active_incidents
+
+		annotation SummarizationSetBy = Automatic
+
+	column kev_matches
+		dataType: int64
+		lineageTag: 08c4ac7f-f09e-57ae-9561-8aad12c6c929
+		summarizeBy: none
+		sourceColumn: kev_matches
+
+		annotation SummarizationSetBy = Automatic
+
+	column kev_added_30d
+		dataType: int64
+		lineageTag: bcfb114c-4d89-5ea5-b798-28dda2f1a620
+		summarizeBy: none
+		sourceColumn: kev_added_30d
+
+		annotation SummarizationSetBy = Automatic
+
+	column sources_ok
+		dataType: int64
+		lineageTag: b175e9ea-4cfc-55ed-b6a2-072d77c87e79
+		summarizeBy: none
+		sourceColumn: sources_ok
+
+		annotation SummarizationSetBy = Automatic
+
+	column sources_total
+		dataType: int64
+		lineageTag: 75dcafed-6dfb-5f01-bcf3-a50d38aaca89
+		summarizeBy: none
+		sourceColumn: sources_total
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_ingest_at
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 8662c099-b1a2-5fe2-9c8c-ee88e106c1c8
+		summarizeBy: none
+		sourceColumn: last_ingest_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_engine_at
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 2f020976-a1ce-5f77-936e-36a9877f0b18
+		summarizeBy: none
+		sourceColumn: last_engine_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column queried_at
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: a8a1833c-d7ee-57d2-a8e3-954d4ebcd103
+		summarizeBy: none
+		sourceColumn: queried_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_kpi = m
+		mode: directQuery
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database),
+					T = Source{[Schema="public",Item="pbi_kpi"]}[Data]
+				in
+					T
+
+	annotation PBI_ResultType = Table

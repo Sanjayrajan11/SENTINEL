@@ -1,0 +1,45 @@
+table pbi_recommendations
+	lineageTag: dddf7efb-a130-50bd-91f6-23a91c01edef
+
+	column seq
+		dataType: int64
+		lineageTag: cd2f19d1-a95e-576a-931f-87325d1efea6
+		summarizeBy: none
+		sourceColumn: seq
+
+		annotation SummarizationSetBy = Automatic
+
+	column rec_type
+		dataType: string
+		lineageTag: a716e57c-c4f4-53e2-b135-5adb54e6d258
+		summarizeBy: none
+		sourceColumn: rec_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column priority
+		dataType: string
+		lineageTag: 2782e031-6785-55a0-832a-834609145717
+		summarizeBy: none
+		sourceColumn: priority
+
+		annotation SummarizationSetBy = Automatic
+
+	column text
+		dataType: string
+		lineageTag: 2893f674-cf7d-5ba6-8b7d-a801be0f2464
+		summarizeBy: none
+		sourceColumn: text
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_recommendations = m
+		mode: directQuery
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database),
+					T = Source{[Schema="public",Item="pbi_recommendations"]}[Data]
+				in
+					T
+
+	annotation PBI_ResultType = Table

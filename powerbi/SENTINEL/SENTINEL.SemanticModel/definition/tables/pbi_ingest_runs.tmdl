@@ -1,0 +1,92 @@
+table pbi_ingest_runs
+	lineageTag: 9ce9e08e-8a2f-58c6-b20e-a6a8b082b95e
+
+	measure 'Runs 24h' = CALCULATE ( COUNTROWS ( pbi_ingest_runs ), pbi_ingest_runs[started_at] >= NOW () - 1 ) + 0
+		formatString: 0
+		lineageTag: 518fb1ab-7359-57cd-805f-a2de0ada7493
+
+	measure 'Runs Not OK 24h' = CALCULATE ( COUNTROWS ( pbi_ingest_runs ), pbi_ingest_runs[started_at] >= NOW () - 1, pbi_ingest_runs[status] <> "ok" ) + 0
+		formatString: 0
+		lineageTag: 049785b5-48a4-5423-8d54-5c8166c28511
+
+	measure 'Avg Run Seconds' = AVERAGE ( pbi_ingest_runs[duration_s] )
+		formatString: 0
+		lineageTag: 5900404c-acff-5ce1-a3ab-118151f9d169
+
+	column run_id
+		dataType: int64
+		lineageTag: 05dc3ffd-4098-5d19-a413-9a13c61466a7
+		summarizeBy: none
+		sourceColumn: run_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column started_at
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 6f91251f-8fc8-567e-a6b8-195c3fa2b6d2
+		summarizeBy: none
+		sourceColumn: started_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column finished_at
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: eb8d55ca-7893-5d3c-aece-1b3540cadbc4
+		summarizeBy: none
+		sourceColumn: finished_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: b94d7ab2-d977-50dc-92d2-86c922065150
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column sources_ok
+		dataType: int64
+		lineageTag: f6174d83-c910-517e-b878-af16d5465c12
+		summarizeBy: none
+		sourceColumn: sources_ok
+
+		annotation SummarizationSetBy = Automatic
+
+	column sources_failed
+		dataType: int64
+		lineageTag: f5c592f5-bad9-5163-9874-240445e8f621
+		summarizeBy: none
+		sourceColumn: sources_failed
+
+		annotation SummarizationSetBy = Automatic
+
+	column duration_s
+		dataType: int64
+		lineageTag: adda0a37-760d-54b5-8d4a-5a2438a432f9
+		summarizeBy: none
+		sourceColumn: duration_s
+
+		annotation SummarizationSetBy = Automatic
+
+	column run_date_key
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 9c2d2ff6-d5c6-54b6-bc15-aa592cb4c36d
+		summarizeBy: none
+		sourceColumn: run_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_ingest_runs = m
+		mode: directQuery
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database),
+					T = Source{[Schema="public",Item="pbi_ingest_runs"]}[Data]
+				in
+					T
+
+	annotation PBI_ResultType = Table

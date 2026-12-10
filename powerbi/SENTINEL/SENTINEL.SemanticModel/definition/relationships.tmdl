@@ -1,0 +1,43 @@
+relationship de10f085-8a4b-5046-b353-5e44d94eb4c2
+	fromColumn: pbi_fact_incident.vendor_id
+	toColumn: pbi_dim_vendor.vendor_id
+
+relationship a32b0920-b299-58c0-80b7-aa68907d18f2
+	fromColumn: pbi_fact_incident.start_date_key
+	toColumn: pbi_dim_date.date_key
+
+relationship 9d34bde1-6238-539f-98f0-5417c0d5c74d
+	fromColumn: pbi_vendor_live.vendor_id
+	toColumn: pbi_dim_vendor.vendor_id
+
+relationship 85fad52e-dbd4-5186-90a9-8a95b13e46ce
+	fromColumn: pbi_vendor_mttr.vendor_id
+	toColumn: pbi_dim_vendor.vendor_id
+
+relationship c99565fd-6008-551a-98c3-02daab2376e2
+	fromColumn: pbi_fact_kev.service_id
+	toColumn: pbi_dim_node.node_id
+
+relationship d93cacb7-c0a6-5f27-92f4-d1efad2289b6
+	fromColumn: pbi_node_state.node_id
+	toColumn: pbi_dim_node.node_id
+
+relationship 00a07119-9912-51f4-9b7f-433c20bbe439
+	fromColumn: pbi_blast.client_id
+	toColumn: pbi_dim_node.node_id
+
+relationship d4e2c70f-de98-5366-99db-f6c15bb673a3
+	fromColumn: pbi_decision_ranking.service_id
+	toColumn: pbi_dim_node.node_id
+
+relationship 71eebb26-0abb-5903-90fe-7e9fa33065f1
+	fromColumn: pbi_cf_options.service_id
+	toColumn: pbi_dim_node.node_id
+
+relationship afa9bd06-536a-5648-9359-98f613a5cd22
+	fromColumn: pbi_ingest_runs.run_date_key
+	toColumn: pbi_dim_date.date_key
+
+relationship d315d95e-2d34-55d1-a0cb-58294f30968a
+	fromColumn: pbi_sla.vendor_id
+	toColumn: pbi_dim_vendor.vendor_id

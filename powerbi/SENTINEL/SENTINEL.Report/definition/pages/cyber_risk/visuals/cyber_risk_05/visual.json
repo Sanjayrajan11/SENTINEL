@@ -1,0 +1,287 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "cyber_risk_05",
+  "position": {
+    "x": 340,
+    "y": 146,
+    "z": 200,
+    "width": 916,
+    "height": 554,
+    "tabOrder": 200
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_fact_kev"
+                    }
+                  },
+                  "Property": "cve_id"
+                }
+              },
+              "queryRef": "pbi_fact_kev.cve_id",
+              "nativeQueryRef": "cve_id"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_fact_kev"
+                    }
+                  },
+                  "Property": "service_id"
+                }
+              },
+              "queryRef": "pbi_fact_kev.service_id",
+              "nativeQueryRef": "service_id"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_fact_kev"
+                    }
+                  },
+                  "Property": "vendor_project"
+                }
+              },
+              "queryRef": "pbi_fact_kev.vendor_project",
+              "nativeQueryRef": "vendor_project"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_fact_kev"
+                    }
+                  },
+                  "Property": "product"
+                }
+              },
+              "queryRef": "pbi_fact_kev.product",
+              "nativeQueryRef": "product"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_fact_kev"
+                    }
+                  },
+                  "Property": "cvss_score"
+                }
+              },
+              "queryRef": "pbi_fact_kev.cvss_score",
+              "nativeQueryRef": "cvss_score"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_fact_kev"
+                    }
+                  },
+                  "Property": "epss_percentile"
+                }
+              },
+              "queryRef": "pbi_fact_kev.epss_percentile",
+              "nativeQueryRef": "epss_percentile"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_fact_kev"
+                    }
+                  },
+                  "Property": "due_date"
+                }
+              },
+              "queryRef": "pbi_fact_kev.due_date",
+              "nativeQueryRef": "due_date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_fact_kev"
+                    }
+                  },
+                  "Property": "days_left"
+                }
+              },
+              "queryRef": "pbi_fact_kev.days_left",
+              "nativeQueryRef": "days_left"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_fact_kev"
+                    }
+                  },
+                  "Property": "clock_status"
+                }
+              },
+              "queryRef": "pbi_fact_kev.clock_status",
+              "nativeQueryRef": "clock_status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "pbi_fact_kev"
+                    }
+                  },
+                  "Property": "impact_score"
+                }
+              },
+              "queryRef": "pbi_fact_kev.impact_score",
+              "nativeQueryRef": "impact_score"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "grid": [
+        {
+          "properties": {
+            "imageHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "36D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'KEV vs stack with Patch Deadline Clock'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E6EDF7'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#111D35'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1E2C4D'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Matched KEV CVEs with CVSS, EPSS, due date, days left and impact score'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

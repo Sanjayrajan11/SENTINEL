@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "command_center",
+    "cloud_vendor",
+    "digital_twin",
+    "cyber_risk",
+    "counterfactual",
+    "sla_recovery",
+    "data_reliability"
+  ],
+  "activePageName": "command_center"
+}

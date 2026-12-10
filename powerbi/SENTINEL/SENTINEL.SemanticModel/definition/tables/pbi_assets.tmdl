@@ -1,0 +1,54 @@
+table pbi_assets
+	lineageTag: d89793e6-daca-5615-92f5-a639792185df
+
+	column asset_key
+		dataType: string
+		lineageTag: 1deda705-163c-52c8-bd5e-0f3b806bb8a8
+		summarizeBy: none
+		sourceColumn: asset_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column kind
+		dataType: string
+		lineageTag: c9492d3d-a760-5c16-b0e6-a92c2a088d3e
+		summarizeBy: none
+		sourceColumn: kind
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_key
+		dataType: string
+		lineageTag: 009a75b8-9e33-5b41-a8fe-24de34670c5b
+		summarizeBy: none
+		sourceColumn: item_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column label
+		dataType: string
+		lineageTag: 5fe64a23-b8d8-5177-8e08-349c0bdcd668
+		summarizeBy: none
+		sourceColumn: label
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_uri
+		dataType: string
+		dataCategory: ImageUrl
+		lineageTag: abcb9b71-e986-5a7a-8c67-721fa9dc170b
+		summarizeBy: none
+		sourceColumn: data_uri
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_assets = m
+		mode: directQuery
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database),
+					T = Source{[Schema="public",Item="pbi_assets"]}[Data]
+				in
+					T
+
+	annotation PBI_ResultType = Table

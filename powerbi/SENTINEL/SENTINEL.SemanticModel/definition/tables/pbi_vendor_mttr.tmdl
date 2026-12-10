@@ -1,0 +1,105 @@
+table pbi_vendor_mttr
+	lineageTag: 19111c89-23eb-55db-8bbb-f01d8db1978f
+
+	measure 'MTTR Median (h)' = MAX ( pbi_vendor_mttr[mttr_median_hours] )
+		formatString: 0.00
+		lineageTag: afd6b628-2bce-5732-8bfd-610d17f9efa9
+
+	measure 'MTTR p90 (h)' = MAX ( pbi_vendor_mttr[mttr_p90_hours] )
+		formatString: 0.00
+		lineageTag: e74c046c-c888-5e7d-bcdb-6679c9cfe753
+
+	measure 'Incidents 30d' = SUM ( pbi_vendor_mttr[incidents_30d] )
+		formatString: 0
+		lineageTag: d03c811a-2ea8-5a86-9b61-da409c1ba003
+
+	column vendor_id
+		dataType: string
+		lineageTag: c8888367-fa2e-5834-aaa6-25cd0c42d9ca
+		summarizeBy: none
+		sourceColumn: vendor_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column incidents_30d
+		dataType: int64
+		lineageTag: 7f225587-2029-56b2-bbba-9d51c3909b17
+		summarizeBy: none
+		sourceColumn: incidents_30d
+
+		annotation SummarizationSetBy = Automatic
+
+	column open_now
+		dataType: int64
+		lineageTag: 5bb6a258-1d2f-534c-ba01-bf7c3230e566
+		summarizeBy: none
+		sourceColumn: open_now
+
+		annotation SummarizationSetBy = Automatic
+
+	column history_days
+		dataType: double
+		lineageTag: 4003c7a7-2a19-5a5d-8fe9-2282659142d8
+		summarizeBy: none
+		sourceColumn: history_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column history_quality
+		dataType: string
+		lineageTag: 18d6ea34-e717-5e98-b189-936e5b876987
+		summarizeBy: none
+		sourceColumn: history_quality
+
+		annotation SummarizationSetBy = Automatic
+
+	column uptime_status
+		dataType: string
+		lineageTag: b3733bb5-f103-5e1b-a86f-6c00f3e4d27d
+		summarizeBy: none
+		sourceColumn: uptime_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column resolved_incidents
+		dataType: int64
+		lineageTag: 2dd45d1b-7c35-5f08-8305-b032e538c269
+		summarizeBy: none
+		sourceColumn: resolved_incidents
+
+		annotation SummarizationSetBy = Automatic
+
+	column mttr_median_hours
+		dataType: double
+		lineageTag: 367092d8-c284-57ae-aeed-eb7e3dcb924b
+		summarizeBy: none
+		sourceColumn: mttr_median_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column mttr_p90_hours
+		dataType: double
+		lineageTag: 434610a0-4939-557f-81f4-4e2ca63138e5
+		summarizeBy: none
+		sourceColumn: mttr_p90_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column durations_from_publication_time
+		dataType: int64
+		lineageTag: 00c51447-40c5-5e4b-8f6f-faea9979b845
+		summarizeBy: none
+		sourceColumn: durations_from_publication_time
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_vendor_mttr = m
+		mode: directQuery
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database),
+					T = Source{[Schema="public",Item="pbi_vendor_mttr"]}[Data]
+				in
+					T
+
+	annotation PBI_ResultType = Table

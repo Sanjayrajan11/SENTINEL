@@ -1,0 +1,156 @@
+table pbi_fact_incident
+	lineageTag: d4dc42c3-d194-5c9f-aeeb-b5514c5b322c
+
+	measure Incidents = COUNTROWS ( pbi_fact_incident )
+		formatString: 0
+		lineageTag: 336aaf66-53e6-59a8-a9f1-3fcbef81722c
+
+	measure 'Open Incidents' = CALCULATE ( COUNTROWS ( pbi_fact_incident ), pbi_fact_incident[is_open] = TRUE () ) + 0
+		formatString: 0
+		lineageTag: 421f1b7c-1bf3-50f8-af1e-2bacbfd686de
+
+	measure 'Quarantined Timings' = CALCULATE ( COUNTROWS ( pbi_fact_incident ), LEFT ( pbi_fact_incident[duration_basis], 7 ) = "UNKNOWN" ) + 0
+		formatString: 0
+		lineageTag: c9e04436-d7cc-53c4-ad80-f3ebdebcf590
+
+	column vendor_id
+		dataType: string
+		lineageTag: 8ea05236-534d-5254-b843-4072de074332
+		summarizeBy: none
+		sourceColumn: vendor_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column incident_id
+		dataType: string
+		lineageTag: 03de68d6-a3cd-50f7-8dc1-508d4c688e04
+		summarizeBy: none
+		sourceColumn: incident_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column title
+		dataType: string
+		lineageTag: efadc9a3-668c-5043-a081-f4e609fd879d
+		summarizeBy: none
+		sourceColumn: title
+
+		annotation SummarizationSetBy = Automatic
+
+	column impact
+		dataType: string
+		lineageTag: ee53f1bb-12df-5dc0-b938-4a1c70209de9
+		summarizeBy: none
+		sourceColumn: impact
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 6805a9be-ee6b-5487-827d-aa22564cd647
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column started_at
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 03588d9e-9499-5b0e-9f00-6b6c71dce722
+		summarizeBy: none
+		sourceColumn: started_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column resolved_at
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: f1019700-820b-5826-a134-5909c322110a
+		summarizeBy: none
+		sourceColumn: resolved_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date_key
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 53dbd6f4-5b4a-5f34-8bde-276043f509c6
+		summarizeBy: none
+		sourceColumn: start_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_open
+		dataType: boolean
+		lineageTag: 993158cf-d03c-5ad8-a96e-6add02b566ad
+		summarizeBy: none
+		sourceColumn: is_open
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_maintenance
+		dataType: boolean
+		lineageTag: d0e22d05-2da4-5202-8f15-779e0c66b7fa
+		summarizeBy: none
+		sourceColumn: is_maintenance
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_feed_event
+		dataType: boolean
+		lineageTag: 016bd0fd-d5de-5246-8e6f-c80389d0cb99
+		summarizeBy: none
+		sourceColumn: is_feed_event
+
+		annotation SummarizationSetBy = Automatic
+
+	column severity_rank
+		dataType: int64
+		lineageTag: e88f8c9c-0e28-5a57-80b3-6f8d8c9dbf81
+		summarizeBy: none
+		sourceColumn: severity_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column duration_hours
+		dataType: double
+		lineageTag: b7231698-88fe-5b3c-8f3b-f9d0e2483db4
+		summarizeBy: none
+		sourceColumn: duration_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column duration_basis
+		dataType: string
+		lineageTag: f24b10b5-328f-58a9-afe8-06004fc92907
+		summarizeBy: none
+		sourceColumn: duration_basis
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_basis
+		dataType: string
+		lineageTag: eed6b0f6-5654-561a-9041-e5ca6ddaf14c
+		summarizeBy: none
+		sourceColumn: start_basis
+
+		annotation SummarizationSetBy = Automatic
+
+	column url
+		dataType: string
+		lineageTag: 3b22e8ab-8a8f-5ae9-ab6e-232f96094392
+		summarizeBy: none
+		sourceColumn: url
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_fact_incident = m
+		mode: directQuery
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database),
+					T = Source{[Schema="public",Item="pbi_fact_incident"]}[Data]
+				in
+					T
+
+	annotation PBI_ResultType = Table

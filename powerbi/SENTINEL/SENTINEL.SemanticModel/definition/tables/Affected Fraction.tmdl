@@ -1,0 +1,24 @@
+table 'Affected Fraction'
+	lineageTag: 07d18756-a9a6-576e-a71c-8e1b9317af25
+
+	measure 'Affected Fraction Value' = SELECTEDVALUE ( 'Affected Fraction'[Affected Fraction], 0.8 )
+		lineageTag: cd867a69-3aee-537a-9427-bde38a5cd5cb
+
+	column 'Affected Fraction'
+		dataType: double
+		lineageTag: 0468a65d-6952-5ac1-9313-e9f9da24ac72
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+					"version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Affected Fraction' = calculated
+		mode: import
+		source = GENERATESERIES(0, 1, 0.05)
+
+	annotation PBI_Id = 113d4655564458469a5a3b761b0b6859

@@ -1,0 +1,37 @@
+table pbi_dim_state
+	lineageTag: e0d8dc28-effd-53e5-938e-88394d513885
+
+	column state
+		dataType: string
+		lineageTag: be29b44c-325d-5c16-8d2f-023ce5e3dc47
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	column state_rank
+		dataType: int64
+		lineageTag: 846e4b60-2d21-5d78-8fba-2fdfffd762f1
+		summarizeBy: none
+		sourceColumn: state_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_asset_key
+		dataType: string
+		lineageTag: 110624ee-7630-5fef-b170-346e8cce2b15
+		summarizeBy: none
+		sourceColumn: risk_asset_key
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_dim_state = m
+		mode: directQuery
+		source =
+				let
+					Source = PostgreSQL.Database(Server, Database),
+					T = Source{[Schema="public",Item="pbi_dim_state"]}[Data]
+				in
+					T
+
+	annotation PBI_ResultType = Table
