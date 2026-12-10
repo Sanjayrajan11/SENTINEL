@@ -84,7 +84,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E6EDF7'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -108,7 +108,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#111D35'"
+                      "Value": "'#1C1C1C'"
                     }
                   }
                 }
@@ -139,7 +139,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1E2C4D'"
+                      "Value": "'#333333'"
                     }
                   }
                 }

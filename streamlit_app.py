@@ -1,7 +1,7 @@
 """SENTINEL - Enterprise IT Disruption & Business Impact Intelligence (Streamlit, Module C).
 Run locally:  D:\\sentinel\\.venv\\Scripts\\streamlit run D:\\sentinel\\streamlit_app.py
 Data: laptop -> read-only PostgreSQL views; Streamlit Cloud -> live public sources (same adapters). See README."""
-import copy, json, sys
+import copy, json, os, sys, time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -17,17 +17,35 @@ import dataset, engine                                     # noqa: E402
 from sentinel_engine import config as cfgmod, playbook as pbmod, sla as slamod   # noqa: E402
 from sentinel_engine.money import fmt_inr, to_inr          # noqa: E402
 from sentinel_engine.graph import IMPACTED                 # noqa: E402
-from ui import style as S                                  # noqa: E402
+from ui import style as S, viz3d as V3                     # noqa: E402
 
 IST = timezone(timedelta(hours=5, minutes=30))
-st.set_page_config(page_title="SENTINEL", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="SENTINEL", page_icon=":material/shield:", layout="wide", initial_sidebar_state="auto")
 S.setup()
 
 
 # ------------------------------------------------------------------ data + state
-@st.cache_data(ttl=1800, show_spinner="Fetching live sources (first load can take ~30 s)...")
-def get_dataset(stack_yaml, mode):
+REFRESH_CHOICES = [0, 5, 10, 15, 30, 60]          # minutes; 0 = manual only. Minimum 5 min keeps NVD / status-page fetches polite.
+try:
+    DEFAULT_REFRESH = int(os.environ.get("SENTINEL_REFRESH_MIN", "30"))
+except ValueError:
+    DEFAULT_REFRESH = 30
+if DEFAULT_REFRESH not in REFRESH_CHOICES:
+    DEFAULT_REFRESH = 30
+
+
+@st.cache_data(ttl=7200, max_entries=3, show_spinner="Fetching live sources (first load can take ~30 s)...")
+def get_dataset(stack_yaml, mode, slot):
+    """`slot` = which refresh window we are in. A new window is a new cache key, so one fetch per window per server (not per visitor)."""
     return dataset.load(yaml.safe_load(stack_yaml), mode)
+
+
+def refresh_slot(minutes):
+    return 0 if not minutes else int(time.time() // (minutes * 60))
+
+
+def next_refresh_at(minutes):
+    return None if not minutes else datetime.fromtimestamp((refresh_slot(minutes) + 1) * minutes * 60, timezone.utc)
 
 
 def base_cfg():
@@ -35,6 +53,9 @@ def base_cfg():
         st.session_state.cfg = cfgmod.load(ROOT / "config")
         st.session_state.scenario = []
     return st.session_state.cfg
+
+
+PLOT3D = {"displaylogo": False, "scrollZoom": True, "modeBarButtonsToRemove": ["toImage"]}
 
 
 def ist(t):
@@ -48,25 +69,91 @@ def ist(t):
 
 cfg = base_cfg()
 mode = st.query_params.get("data", "auto")
-try:
-    ds = get_dataset(yaml.safe_dump(cfg["stack"]), mode)
-except Exception as e:   # no silent fallback to invented data
-    st.error(f"Could not load data: {type(e).__name__}: {e}")
-    st.stop()
+with st.sidebar:
+    side_head = st.container()
+    refresh_min = st.selectbox("Auto-refresh while this page is open", REFRESH_CHOICES, index=REFRESH_CHOICES.index(DEFAULT_REFRESH), key="refresh_min",
+                               format_func=lambda m: "Off (manual only)" if not m else f"every {m} min",
+                               help="Re-fetches the public sources at this interval while a browser tab is open. Minimum 5 min to respect source rate limits.")
+SLOT = refresh_slot(refresh_min)
+refresh_error = None
+if time.time() < st.session_state.get("retry_after", 0) and st.session_state.get("last_ds") is not None:
+    ds = st.session_state["last_ds"]; refresh_error = st.session_state.get("last_error")       # back off after a failed refresh
+else:
+    try:
+        ds = get_dataset(yaml.safe_dump(cfg["stack"]), mode, SLOT)
+        st.session_state["last_ds"] = ds; st.session_state["last_error"] = None; st.session_state["retry_after"] = 0
+    except Exception as e:   # no silent fallback to invented data: keep the last good snapshot and say so
+        ds = st.session_state.get("last_ds")
+        if ds is None:
+            st.error(f"Could not load data: {type(e).__name__}: {e}")
+            st.stop()
+        refresh_error = f"{type(e).__name__}: {e}"
+        st.session_state["last_error"] = refresh_error; st.session_state["retry_after"] = time.time() + 120
+st.session_state["slot_seen"] = SLOT
 graph, cfg_errors = cfgmod.validate(cfg)
 NOW = datetime.now(timezone.utc)
 snap = engine.compute(cfg, ds.obs, NOW, st.session_state.scenario) if not cfg_errors else None
 node_by_id = {n["id"]: n for n in snap["nodes"]} if snap else {}
 
-with st.sidebar:
-    st.markdown("### 🛡️ SENTINEL")
+def fetched_age_min():
+    t = pd.Timestamp(ds.fetched_at)
+    t = t.tz_localize("UTC") if t.tzinfo is None else t
+    return (pd.Timestamp.now(tz="UTC") - t).total_seconds() / 60
+
+
+def source_summary():
+    h = ds.health
+    bad = [r.source_id for r in h.itertuples() if r.health != "OK"]
+    return len(h) - len(bad), len(h), bad
+
+
+def stale_warning():
+    """Text if the snapshot is older than two refresh windows, a refresh failed, or any source is not OK; else None."""
+    ok, n, bad = source_summary()
+    msgs = []
+    if refresh_error:
+        msgs.append(f"last refresh failed ({refresh_error}) - showing the previous snapshot")
+    if refresh_min and fetched_age_min() > 2 * refresh_min:
+        msgs.append(f"snapshot is {fetched_age_min():.0f} min old (more than 2 refresh windows)")
+    if bad:
+        msgs.append("source(s) not OK: " + ", ".join(bad))
+    return "; ".join(msgs) or None
+
+
+def status_block():
+    ok, n, bad = source_summary()
+    nxt = next_refresh_at(refresh_min)
+    st.markdown(f'<div class="s-live">Last successful refresh <b>{ist(ds.fetched_at)}</b> · Next scheduled <b>{ist(nxt) if nxt else "manual only"}</b> · '
+                f'Sources <b>{ok}/{n} OK</b></div>', unsafe_allow_html=True)
+    w = stale_warning()
+    if w:
+        st.warning("Stale-data warning: " + w)
+
+
+with side_head:
+    st.markdown("### SENTINEL")
     st.caption("IT disruption → business impact")
     FIXTURE = any("TEST FIXTURE" in n for n in ds.notes)
     st.markdown(S.tag("TEST FIXTURE (not real data)" if FIXTURE else "LIVE public sources" if ds.mode == "live" else "LAPTOP database (read-only)"),
                 unsafe_allow_html=True)
-    st.caption(f"Data as of {ist(ds.fetched_at)}")
+with st.sidebar:
     if st.button("Refresh data now", width="stretch"):
-        get_dataset.clear(); st.rerun()
+        get_dataset.clear(); st.session_state["retry_after"] = 0; st.rerun()
+
+    # while a tab is open this fragment re-runs every 20 s; when the refresh window has changed it re-runs the whole app (new fetch)
+    @st.fragment(run_every=20 if refresh_min else None)
+    def refresh_watch():
+        if refresh_min and refresh_slot(refresh_min) != st.session_state.get("slot_seen"):
+            st.rerun()
+        ok, n, bad = source_summary()
+        nxt = next_refresh_at(refresh_min)
+        left = "" if not nxt else f" · next in {max(0, int((nxt - datetime.now(timezone.utc)).total_seconds() // 60))} min"
+        st.caption(f"Last refresh {ist(ds.fetched_at)}{left}")
+        st.caption(f"Sources {ok}/{n} OK" + (f" · not OK: {', '.join(bad)}" if bad else ""))
+        w = stale_warning()
+        if w:
+            st.warning(w)
+    refresh_watch()
     st.divider()
     comps = [c["id"] for c in cfg["stack"]["components"]]
     sc = st.multiselect("What-if: mark components as failed (SCENARIO)", comps, default=st.session_state.scenario,
@@ -78,6 +165,7 @@ with st.sidebar:
 
 
 def common_banners():
+    status_block()
     if any("TEST FIXTURE" in n for n in ds.notes):
         S.banner("TEST FIXTURE data (automated tests / screenshots) - not real observations.", warn=True)
     if cfg_errors:
@@ -108,21 +196,21 @@ def twin_figure(h=520):
             if d in pos and n.id in pos:
                 hot = node_by_id[d]["state"] in IMPACTED | {"AT_RISK"}
                 fig.add_trace(go.Scatter(x=[pos[d][0], pos[n.id][0]], y=[pos[d][1], pos[n.id][1]], mode="lines", hoverinfo="skip",
-                                         line=dict(color="#F97316" if hot else "#2A3A5E", width=2.2 if hot else 1), showlegend=False))
+                                         line=dict(color=S.AMBER if hot else "#4A4A4A", width=2.2 if hot else 1), showlegend=False))
     for state, color in S.STATE_COLOR.items():
         ns = [n for n in snap["nodes"] if n["state"] == state]
         if not ns:
             continue
         fig.add_trace(go.Scatter(
             x=[pos[n["id"]][0] for n in ns], y=[pos[n["id"]][1] for n in ns], mode="markers+text", name=S.STATE_LABEL.get(state, state),
-            marker=dict(size=[20 if n["type"] in ("service", "client") else 14 for n in ns], color=color, line=dict(color="#0B1426", width=2),
+            marker=dict(size=[20 if n["type"] in ("service", "client") else 14 for n in ns], color=color, line=dict(color=S.BLACK, width=2),
                         symbol=["diamond" if n["classification"] == "scenario" else "circle" for n in ns]),
             text=[f"{n['name'][:30]}" for n in ns], textposition="middle right", textfont=dict(size=10),
             hovertext=[f"{n['name']}<br>{S.STATE_LABEL.get(n['state'], n['state'])} · {n['classification']}<br>{n.get('note') or ''}" for n in ns],
             hoverinfo="text"))
     fig.update_xaxes(visible=False, range=[-0.1, 4.25]); fig.update_yaxes(visible=False, range=[-0.02, 1.02])
     for c, label in enumerate(["Vendor components (live)", "Shared layers", "Business services", "Client projects"]):
-        fig.add_annotation(x=c, y=1.06, text=label, showarrow=False, font=dict(color=S.MUTED, size=11), xanchor="left")
+        fig.add_annotation(x=c, y=1.06, text=label, showarrow=False, font=dict(color=S.SILVER, size=11), xanchor="left")
     return S.plotly_layout(fig, h)
 
 
@@ -144,8 +232,24 @@ def page_today():
     left, right = st.columns([1.35, 1])
     with left:
         st.markdown("#### Business Digital Twin")
-        st.plotly_chart(twin_figure(), width="stretch", config={"displayModeBar": False})
-        st.caption("Lines turn orange along failing paths. Diamonds = SCENARIO. NO REPORTED ISSUE ≠ proven available.")
+        ctl1, ctl2 = st.columns([1.4, 1])
+        names = {n["id"]: n["name"] for n in snap["nodes"]}
+        focus = ctl1.selectbox("Focus a node (highlights its upstream and downstream path)", [None] + sorted(names, key=lambda i: names[i]),
+                               format_func=lambda i: "none" if i is None else names[i], key="twin_focus")
+        cam = ctl2.radio("Camera", list(V3.CAMERAS), horizontal=True, key="twin_cam")
+        t3a, t3b, t2 = st.tabs(["3D digital twin", "3D dependency network", "2D map"])
+        with t3a:
+            st.plotly_chart(V3.network_figure(snap, graph, V3.layered_positions(snap["nodes"]), focus, cam, 540), width="stretch",
+                            config=PLOT3D, key="twin3d")
+            st.caption("Interactive 3D: drag to rotate, scroll or pinch to zoom, hover for details, click a legend item to hide a state. "
+                       "Layers from bottom: vendor components, shared layers, services, clients.")
+        with t3b:
+            st.plotly_chart(V3.network_figure(snap, graph, V3.force_positions(snap["nodes"], graph), focus, cam, 540), width="stretch",
+                            config=PLOT3D, key="net3d")
+            st.caption("Force-directed 3D layout of the same dependency graph: tightly coupled nodes sit close together, shared dependencies sit in the centre.")
+        with t2:
+            st.plotly_chart(twin_figure(), width="stretch", config={"displayModeBar": False})
+        st.caption("Amber lines = failing paths. Diamonds = SCENARIO. NO REPORTED ISSUE ≠ proven available. Colours are always paired with a text label.")
     with right:
         st.markdown("#### Top disruptions")
         rows = [s for s in snap["scores"] if s["item_type"] == "disruption"]
@@ -198,6 +302,12 @@ def page_blast():
     if not snap:
         return
     rows = snap["blast_radius"]
+    with st.expander("3D cascade and client impact", expanded=True):
+        cam = st.radio("Camera", list(V3.CAMERAS), horizontal=True, key="cas_cam")
+        fig3, any_bad = V3.cascade_figure(snap, graph, V3.layered_positions(snap["nodes"]), rows, cam, 520)
+        st.plotly_chart(fig3, width="stretch", config=PLOT3D, key="cas3d")
+        st.caption("Amber edges show how a failing or at-risk component propagates up through shared layers and services to client projects; "
+                   "stems rise to each client's SLA restore target. " + ("" if any_bad else "Nothing is failing now - use the What-if selector in the sidebar to see a cascade (labelled SCENARIO)."))
     if not rows:
         S.banner("No client project is impacted, at risk or unknown by current observed data.")
     for b in sorted(rows, key=lambda b: -["UNKNOWN", "AT_RISK", "DEGRADED", "CRITICAL"].index(b["state"]) if b["state"] in ["UNKNOWN", "AT_RISK", "DEGRADED", "CRITICAL"] else 0):
@@ -260,10 +370,16 @@ def page_vulns():
         "days_left": "Days left", "clock_status": "Deadline", "impact_score": "Impact score"})
     st.caption("SUPPRESSED = severity (CVSS) unknown, so no score is shown rather than a misleading low one.")
     st.caption("Past due = past the CISA KEV due date for US federal agencies; SENTINEL does not know your patch status. Weights: see docs/FORMULAS.md.")
+    with st.expander("3D risk landscape (every point is one real KEV match)", expanded=False):
+        cam = st.radio("Camera", list(V3.CAMERAS), horizontal=True, key="kev_cam")
+        fig3, skipped = V3.kev_landscape(x, 540, cam)
+        st.plotly_chart(fig3, width="stretch", config=PLOT3D, key="kev3d")
+        st.caption("x = CVSS, y = EPSS percentile, z = days to the CISA due date (negative = past due). Respects the filters above. "
+                   + (f"{skipped} match(es) with an UNKNOWN CVSS or EPSS value are not drawn (never plotted as 0)." if skipped else "All matches have CVSS and EPSS."))
     if not ds.kev_weekly.empty:
         w = ds.kev_weekly.tail(52)
-        fig = go.Figure([go.Bar(x=w.week, y=w.added, name="KEV added per week", marker_color=S.CYAN),
-                         go.Scatter(x=w.week, y=w.rolling_4w, name="rolling 4 weeks", line=dict(color="#F59E0B"))])
+        fig = go.Figure([go.Bar(x=w.week, y=w.added, name="KEV added per week", marker_color=S.WHITE),
+                         go.Scatter(x=w.week, y=w.rolling_4w, name="rolling 4 weeks", line=dict(color=S.SILVER, dash="dash"))])
         st.plotly_chart(S.plotly_layout(fig.update_layout(title="CISA KEV additions (all vendors, last 52 weeks)"), 300), width="stretch")
 
 
@@ -286,11 +402,20 @@ def page_vendors():
                       unsafe_allow_html=True)
     if not ds.daily.empty:
         dd = ds.daily[pd.to_datetime(ds.daily.day) >= pd.Timestamp(NOW.date()) - pd.Timedelta(days=90)]
-        fig = go.Figure([go.Scatter(x=g.day, y=g.rolling_30d, name=v, mode="lines") for v, g in dd.groupby("vendor_id")])
-        st.plotly_chart(S.plotly_layout(fig.update_layout(title="Rolling 30-day incident count (inside each vendor's history window)"), 320),
-                        width="stretch")
+        fig = go.Figure([go.Scatter(x=g.day, y=g.rolling_30d, name=v, mode="lines", line=dict(color=S.MONO[i % 10], dash=S.DASH[i % 6]))
+                         for i, (v, g) in enumerate(dd.groupby("vendor_id"))])
+        t3, t2 = st.tabs(["3D incident surface", "2D rolling count"])
+        with t3:
+            cam = st.radio("Camera", list(V3.CAMERAS), horizontal=True, key="inc_cam")
+            f3 = V3.incident_surface(ds.daily, 120, 520, cam)
+            if f3 is not None:
+                st.plotly_chart(f3, width="stretch", config=PLOT3D, key="inc3d")
+            st.caption("Observed incidents only; each vendor's surface is limited to what its status API returns (see history windows above).")
+        with t2:
+            st.plotly_chart(S.plotly_layout(fig.update_layout(title="Rolling 30-day incident count (inside each vendor's history window)"), 320),
+                            width="stretch")
     if not ds.severity_mix.empty:
-        fig = go.Figure([go.Bar(x=g.vendor_id, y=g.pct_of_vendor, name=i) for i, g in ds.severity_mix.groupby("impact")])
+        fig = go.Figure([go.Bar(x=g.vendor_id, y=g.pct_of_vendor, name=i, marker_color=S.MONO[k % 10]) for k, (i, g) in enumerate(ds.severity_mix.groupby("impact"))])
         st.plotly_chart(S.plotly_layout(fig.update_layout(barmode="stack", title="Severity mix (% of each vendor's incidents)"), 300), width="stretch")
 
 
@@ -352,8 +477,8 @@ def page_counterfactual():
         if d["excluded"]:
             st.caption("Excluded: " + "; ".join(f"{x['id']} ({x['reason']})" for x in d["excluded"]))
         st.markdown("**Robust to ±50% changes?** " + ("Yes" if d["robust"] else "No - see sensitivity"))
+    from sentinel_engine import counterfactual as cf
     with r:
-        from sentinel_engine import counterfactual as cf
         hs = [i * max(hrs * 2, 2) / 40 for i in range(41)]
         rate = d["inputs"]["rate_inr_per_hour"]
         fig = go.Figure()
@@ -362,9 +487,23 @@ def page_counterfactual():
                 o = {**o, "switching_cost_inr": to_inr(o["switching_cost"]["amount"], o["switching_cost"]["currency"], ds.obs["fx"])["inr"]}
                 if o["switching_cost_inr"] is None:
                     continue
-            fig.add_trace(go.Scatter(x=hs, y=[cf._cost(o, rate, h) for h in hs], name=o["id"], mode="lines"))
-        fig.add_vline(x=hrs, line_dash="dot", line_color="#94A3B8", annotation_text="expected")
+            k = len(fig.data)
+            fig.add_trace(go.Scatter(x=hs, y=[cf._cost(o, rate, h) for h in hs], name=o["id"], mode="lines", line=dict(color=S.MONO[k % 10], dash=S.DASH[k % 6])))
+        fig.add_vline(x=hrs, line_dash="dot", line_color=S.SILVER, annotation_text="expected")
         st.plotly_chart(S.plotly_layout(fig.update_layout(title="Estimated cost vs outage length (INR)", xaxis_title="hours"), 330), width="stretch")
+    with st.expander("3D decision comparison (scenario estimate)", expanded=True):
+        cam = st.radio("Camera", list(V3.CAMERAS), horizontal=True, key="dec_cam")
+        live_opts = []
+        for o in work["assumptions"]["options"][svc]:
+            if not (o["feasible"] and o["safety_ok"]):
+                continue
+            inr = to_inr(o["switching_cost"]["amount"], o["switching_cost"]["currency"], ds.obs["fx"])["inr"]
+            if inr is not None:
+                live_opts.append({**o, "switching_cost_inr": inr})
+        base_rate = d["inputs"]["rate_inr_per_hour"] / frac if frac else 0
+        st.plotly_chart(V3.exposure_surface(cf._cost, live_opts, base_rate, hrs, frac, 540, cam), width="stretch", config=PLOT3D, key="dec3d")
+        st.caption("Where a fallback surface lies below the white wait plane, that option is cheaper for that outage length and affected fraction. "
+                   "All figures are scenario estimates from your example assumptions - not observed losses.")
     with st.expander("Sensitivity (each assumption ×0.5 and ×1.5)"):
         st.dataframe(pd.DataFrame(d["sensitivity"]), hide_index=True, width="stretch")
     with st.expander("Record human approval (SENTINEL never executes the action)"):
@@ -408,10 +547,10 @@ def page_sla():
         r = slamod.sla_credit(e, y, m, {"amount": amt, "currency": cur}, ds.obs["fx"], user_downtime_min=mins)
     k = st.columns(4)
     S.kpi(k[0], "Monthly uptime", f"{r['uptime_pct']:.4f} %", f"commitment {r['commitment_pct']} %")
-    S.kpi(k[1], "Credit tier", f"{r['credit_pct']} %", r["eligibility"][:34])
+    S.kpi(k[1], "Credit tier", f"{r['credit_pct']} %", r["eligibility"])
     ec = r["estimated_credit"]
     S.kpi(k[2], "Estimated credit", fmt_inr(ec["inr"]), f"{ec['original_amount']} {ec['original_currency']} · scenario estimate")
-    S.kpi(k[3], "Claim by", r["claim_deadline"] or "UNKNOWN", r["claim_rule"][:40])
+    S.kpi(k[3], "Claim by", r["claim_deadline"] or "UNKNOWN", r["claim_rule"])
     st.write("")
     st.caption(f"Downtime basis: {r['downtime_basis']} · {r['downtime_minutes']} min. Terms: {e['source_url']} (dated {e.get('terms_dated')}). "
                + (f"Rate: {ec['fx']['rate']} on {ec['fx']['date']} ({ec['fx']['label']})." if ec.get("fx") else ""))
@@ -474,17 +613,19 @@ def page_health():
 - *No reported issue* is not proof of availability. Uptime % is UNKNOWN until continuous observation history exists.
 - AWS feed has no start/end times → AWS downtime UNKNOWN unless entered. Azure SLA tiers not verified → UNKNOWN.
 - Source count: the public cloud app runs 15 live adapters; the laptop database path shows 16 because it also stores `nvd_recent` (incremental NVD change feed that fills the local vulnerability table; no cloud page needs it).
+- **Refresh:** while a browser tab is open this app re-fetches the public sources at the interval chosen in the sidebar (default 30 min, minimum 5 min; one fetch per window for all visitors; a failed refresh keeps the previous snapshot and shows a warning). When nobody has the app open, Streamlit Cloud runs nothing. Continuous background ingestion exists only on the laptop (Task Scheduler every 15 min into PostgreSQL, read by Power BI with its own 1-minute automatic page refresh).
+- 3D views are real interactive Plotly 3D scenes drawn from observed data, the labelled sample stack or your what-if inputs; nothing is invented to fill them.
 - Formulas: `docs/FORMULAS.md`. Hand checks: `docs/HAND_CHECKS.md`.""")
 
 
 import os as _os
 _default = _os.environ.get("SENTINEL_TEST_PAGE", "today")   # tests only: choose the page to render
-pages = [st.Page(page_today, title="Today", icon="🧭", url_path="today", default=_default == "today"),
-         st.Page(page_blast, title="Client Blast Radius", icon="💥", url_path="blast-radius", default=_default == "blast-radius"),
-         st.Page(page_vulns, title="Vulnerabilities", icon="🧬", url_path="vulnerabilities", default=_default == "vulnerabilities"),
-         st.Page(page_vendors, title="Vendor Trust", icon="🏢", url_path="vendor-trust", default=_default == "vendor-trust"),
-         st.Page(page_counterfactual, title="Counterfactual Decision Engine", icon="⚖️", url_path="decision-engine", default=_default == "decision-engine"),
-         st.Page(page_sla, title="SLA Recovery", icon="🧾", url_path="sla-recovery", default=_default == "sla-recovery"),
-         st.Page(page_playbook, title="Incident Playbook", icon="📘", url_path="playbook", default=_default == "playbook"),
-         st.Page(page_health, title="Data Health", icon="🩺", url_path="data-health", default=_default == "data-health")]
+pages = [st.Page(page_today, title="Today", icon=":material/dashboard:", url_path="today", default=_default == "today"),
+         st.Page(page_blast, title="Client Blast Radius", icon=":material/hub:", url_path="blast-radius", default=_default == "blast-radius"),
+         st.Page(page_vulns, title="Vulnerabilities", icon=":material/bug_report:", url_path="vulnerabilities", default=_default == "vulnerabilities"),
+         st.Page(page_vendors, title="Vendor Trust", icon=":material/apartment:", url_path="vendor-trust", default=_default == "vendor-trust"),
+         st.Page(page_counterfactual, title="Counterfactual Decision Engine", icon=":material/balance:", url_path="decision-engine", default=_default == "decision-engine"),
+         st.Page(page_sla, title="SLA Recovery", icon=":material/receipt_long:", url_path="sla-recovery", default=_default == "sla-recovery"),
+         st.Page(page_playbook, title="Incident Playbook", icon=":material/menu_book:", url_path="playbook", default=_default == "playbook"),
+         st.Page(page_health, title="Data Health", icon=":material/monitor_heart:", url_path="data-health", default=_default == "data-health")]
 st.navigation(pages).run()

@@ -17,6 +17,17 @@ Owner: Sanjay Rajan S (GitHub Sanjayrajan11) · Repo: https://github.com/Sanjayr
 - **SLA Recovery**: published AWS / Google Cloud SLA tiers, credit estimate in INR, claim deadline, evidence pack.
 - **Incident Playbook**, **Data Health**, and a **Power BI live command center** (DirectQuery, auto page refresh, isometric 2.5D visuals).
 
+## Screenshots
+Taken from the labelled test fixture (not live data); the live app is linked above. Re-capture live with `tests\capture_screenshots.ps1`.
+
+![Today - 3D digital twin](docs/screenshots/desktop_today.png)
+![Vulnerabilities](docs/screenshots/desktop_vulnerabilities.png)
+![Mobile](docs/screenshots/mobile_today.png)
+
+Interactive 3D views (Streamlit): digital twin, dependency network, cascade + client impact, KEV risk landscape, incident surface,
+financial-exposure surface. Power BI has no native interactive 3D; it keeps isometric 2.5D visuals (see docs/POWERBI.md).
+Auto-refresh: sidebar interval (5-60 min or off) while a tab is open; background ingestion runs on the laptop. More: docs/ARCHITECTURE_AND_PITCH.md, docs/ACCEPTANCE_REPORT.md.
+
 ## Architecture
 ```
 Public sources (CISA KEV, NVD, FIRST EPSS, Statuspage APIs, Slack, AWS/Azure RSS, GCP, FBIL via RBI, ECB fallback)

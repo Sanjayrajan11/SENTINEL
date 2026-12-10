@@ -131,3 +131,20 @@ def test_auto_page_refresh_and_counts(built):
     assert "HASONEVALUE ( pbi_cf_options[service_id] )" in allm["Decision Label"]
     assert "ALLSELECTED ( pbi_cf_options )" not in allm["Option Rank"] + allm["Decision Label"]   # whole-table DQ iteration failed in Desktop (union all type mismatch)
     assert "NOT ok" in allm["Break-even Hours"]               # infeasible / unsafe options get no break-even
+
+
+def test_monochrome_theme_and_slicer_fixes(built):
+    root, bp = built
+    blob = "".join(f.read_text(encoding="utf-8") for f in root.rglob("*.json"))
+    for navy in ("#0B1426", "#111D35", "#1E2C4D", "#22D3EE", "#E6EDF7"):
+        assert navy not in blob, navy
+    slicers = [json.loads(f.read_text(encoding="utf-8")) for f in root.rglob("visual.json")]
+    slicers = [v for v in slicers if v["visual"]["visualType"] == "slicer"]
+    assert slicers
+    for v in slicers:                                    # readable slider / list text on dark cards
+        assert "#FFFFFF" in json.dumps(v["visual"]["objects"]["items"])
+        assert "#FFFFFF" in json.dumps(v["visual"]["objects"]["numericInputStyle"])
+    dims = [v for v in slicers if "filterConfig" in v]   # real dimension slicers hide the DirectQuery (Blank) member
+    assert len(dims) >= 4
+    for v in dims:
+        assert '"null"' in json.dumps(v["filterConfig"])

@@ -35,3 +35,11 @@ Original SVG illustrations generated in code (`src/svg_assets.py`, no third-part
       break-even fallback 0.72 h - same as the Python engine hand check.
 - [ ] Accessibility: every visual has alt text; Tab order starts top-left (Desktop focuses the highest tabOrder first).
 - [ ] Streamlit and Power BI show the same active-incident and KEV-match counts in the same window (`logs/module_c_smoke.json`).
+
+
+## Theme and 3D (enhancement phase)
+- Theme: monochrome (#000000 page, #1C1C1C cards, #333333 borders, white text); red/amber/green only for risk and health.
+- Native 3D: Power BI Desktop has no interactive 3D chart. SENTINEL does not fake one: the pages use isometric 2.5D illustrations that
+  switch with the live state (static images chosen by DAX), and the genuine interactive 3D views live in the Streamlit app.
+- Slicers: dimension slicers exclude the DirectQuery "(Blank)" member; slicer and slider text is white on dark.
+- After pulling this change: run `engine.py --load-config` (regenerates the monochrome SVG assets), rebuild the PBIP, open it once and do not save over Project 1 files.

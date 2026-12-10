@@ -1,28 +1,28 @@
 {
-  "name": "SENTINEL midnight",
+  "name": "SENTINEL monochrome",
   "dataColors": [
-    "#22D3EE",
+    "#FFFFFF",
+    "#B3B3B3",
+    "#8A8A8A",
+    "#666666",
+    "#4D4D4D",
+    "#D9D9D9",
     "#F59E0B",
-    "#10B981",
-    "#EF4444",
-    "#A78BFA",
-    "#38BDF8",
-    "#F97316",
-    "#5EEAD4"
+    "#22C55E"
   ],
-  "background": "#0B1426",
-  "foreground": "#E6EDF7",
-  "tableAccent": "#22D3EE",
+  "background": "#000000",
+  "foreground": "#FFFFFF",
+  "tableAccent": "#FFFFFF",
   "good": "#10B981",
   "neutral": "#F59E0B",
   "bad": "#EF4444",
   "textClasses": {
     "title": {
-      "color": "#E6EDF7",
+      "color": "#FFFFFF",
       "fontFace": "Segoe UI Semibold"
     },
     "label": {
-      "color": "#8EA3C4"
+      "color": "#B3B3B3"
     }
   }
 }

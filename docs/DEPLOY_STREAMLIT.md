@@ -10,3 +10,9 @@ live with the Module A adapters (`src/live_fetch.py`) and caches for 30 minutes.
 3. Deployed: https://sentinel-business-intelligence.streamlit.app/ (repo Sanjayrajan11/SENTINEL, main, streamlit_app.py). Open the URL on the phone and in a second browser. Check Data Health: every source OK or its error shown.
 4. Plan B if deploy fails: fix with the exact error first; if still blocked, record it, use
    `D:\sentinel\.venv\Scripts\streamlit run D:\sentinel\streamlit_app.py` plus a screen recording, and mark the public link BLOCKED.
+
+
+## Verify auto-refresh on the cloud (evidence procedure)
+1. Open the public URL, sidebar "Auto-refresh" = every 5 min. Note "Last refresh" and "next in".
+2. Leave the tab open without clicking for 6 minutes. "Last refresh" must advance by one window and Data Health fetched-at times change.
+3. Stop the fetch path (not needed) - a failed refetch keeps the previous snapshot and shows a stale-data warning.

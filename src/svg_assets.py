@@ -7,17 +7,17 @@ from pathlib import Path
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
-NAVY, PANEL, GRID = "#0B1426", "#111D35", "#1E2C4D"
+NAVY, PANEL, GRID = "#000000", "#1C1C1C", "#333333"   # names kept; monochrome palette
 RISK = {"healthy": ("#10B981", "HEALTHY", "check"), "degraded": ("#F97316", "DEGRADED", "warn"),
         "critical": ("#EF4444", "CRITICAL", "cross"), "unknown": ("#94A3B8", "UNKNOWN", "q")}
-PROVIDERS = {"github": ("GitHub", "#A78BFA"), "cloudflare": ("Cloudflare", "#F59E0B"), "atlassian": ("Atlassian", "#60A5FA"),
-             "jira": ("Atlassian Jira", "#3B82F6"), "openai": ("OpenAI", "#34D399"), "zoom": ("Zoom", "#38BDF8"),
-             "slack": ("Slack", "#E879F9"), "aws": ("Amazon Web Services", "#FBBF24"), "azure": ("Microsoft Azure", "#22D3EE"),
-             "gcp": ("Google Cloud", "#4ADE80")}
-PAGES = {"command_center": ("Executive Command Center", "#22D3EE", "tower"), "cloud_vendor": ("Live Cloud and Vendor Intelligence", "#38BDF8", "cloud"),
-         "digital_twin": ("Business Digital Twin and Cascade", "#A78BFA", "network"), "cyber_risk": ("Cyber Risk", "#EF4444", "shield"),
-         "counterfactual": ("Counterfactual Decision Engine", "#F59E0B", "scales"), "sla_recovery": ("SLA Recovery Intelligence", "#10B981", "ledger"),
-         "data_reliability": ("Data Reliability Center", "#5EEAD4", "pipes")}
+PROVIDERS = {"github": ("GitHub", "#E5E5E5"), "cloudflare": ("Cloudflare", "#D4D4D4"), "atlassian": ("Atlassian", "#BDBDBD"),
+             "jira": ("Atlassian Jira", "#A3A3A3"), "openai": ("OpenAI", "#F5F5F5"), "zoom": ("Zoom", "#CFCFCF"),
+             "slack": ("Slack", "#E5E5E5"), "aws": ("Amazon Web Services", "#D4D4D4"), "azure": ("Microsoft Azure", "#FFFFFF"),
+             "gcp": ("Google Cloud", "#CFCFCF")}
+PAGES = {"command_center": ("Executive Command Center", "#FFFFFF", "tower"), "cloud_vendor": ("Live Cloud and Vendor Intelligence", "#CFCFCF", "cloud"),
+         "digital_twin": ("Business Digital Twin and Cascade", "#E5E5E5", "network"), "cyber_risk": ("Cyber Risk", "#F5F5F5", "shield"),
+         "counterfactual": ("Counterfactual Decision Engine", "#D4D4D4", "scales"), "sla_recovery": ("SLA Recovery Intelligence", "#BDBDBD", "ledger"),
+         "data_reliability": ("Data Reliability Center", "#BDBDBD", "pipes")}
 
 C30, S30 = math.cos(math.radians(30)), math.sin(math.radians(30))
 
@@ -68,8 +68,8 @@ def frame(w, h, body, title, sub, accent):
             f'<radialGradient id="glow" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="{accent}" stop-opacity=".22"/><stop offset="1" stop-color="{accent}" stop-opacity="0"/></radialGradient></defs>'
             f'<rect width="{w}" height="{h}" rx="14" fill="url(#g)"/><ellipse cx="{w/2}" cy="{h*.58}" rx="{w*.45}" ry="{h*.36}" fill="url(#glow)"/>'
             f'{body}'
-            f'<text x="16" y="{h-30}" font-family="Segoe UI,Arial" font-size="15" font-weight="700" fill="#E6EDF7">{title}</text>'
-            f'<text x="16" y="{h-12}" font-family="Segoe UI,Arial" font-size="11" fill="#8EA3C4">{sub}</text></svg>')
+            f'<text x="16" y="{h-30}" font-family="Segoe UI,Arial" font-size="15" font-weight="700" fill="#FFFFFF">{title}</text>'
+            f'<text x="16" y="{h-12}" font-family="Segoe UI,Arial" font-size="11" fill="#B3B3B3">{sub}</text></svg>')
 
 
 def risk_svg(key):

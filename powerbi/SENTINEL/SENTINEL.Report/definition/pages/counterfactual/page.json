@@ -14,7 +14,7 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#0B1426'"
+                    "Value": "'#000000'"
                   }
                 }
               }
@@ -38,7 +38,7 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#0B1426'"
+                    "Value": "'#000000'"
                   }
                 }
               }

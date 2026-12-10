@@ -200,15 +200,29 @@ def visual(name, vtype, pos, fields, title, alt, tab):
          "position": {"x": pos[0], "y": pos[1], "z": tab, "width": pos[2], "height": pos[3], "tabOrder": tab},
          "visual": {"visualType": vtype, "query": {"queryState": qs},
                     "objects": {}, "visualContainerObjects": {
-                        "title": [{"properties": {"show": lit("true"), "text": lit(f"'{title}'"), "fontColor": {"solid": {"color": lit("'#E6EDF7'")}}}}],
-                        "background": [{"properties": {"show": lit("true"), "color": {"solid": {"color": lit("'#111D35'")}}, "transparency": lit("0D")}}],
-                        "border": [{"properties": {"show": lit("true"), "color": {"solid": {"color": lit("'#1E2C4D'")}}, "radius": lit("12D")}}],
+                        "title": [{"properties": {"show": lit("true"), "text": lit(f"'{title}'"), "fontColor": {"solid": {"color": lit("'#FFFFFF'")}}}}],
+                        "background": [{"properties": {"show": lit("true"), "color": {"solid": {"color": lit("'#1C1C1C'")}}, "transparency": lit("0D")}}],
+                        "border": [{"properties": {"show": lit("true"), "color": {"solid": {"color": lit("'#333333'")}}, "radius": lit("12D")}}],
                         "general": [{"properties": {"altText": lit("'" + alt.replace("'", "''") + "'")}}]},
                     "drillFilterOtherVisuals": True}}
     if vtype == "tableEx":
         vals = fields.get("Values", [])
         hero = len(vals) == 1 and "Image" in vals[0][1]
         v["visual"]["objects"]["grid"] = [{"properties": {"imageHeight": lit("110D" if hero else "36D")}}]
+    if vtype == "slicer":
+        col = fields["Values"][0]
+        white = {"solid": {"color": lit("'#FFFFFF'")}}
+        v["visual"]["objects"]["items"] = [{"properties": {"fontColor": white, "background": {"solid": {"color": lit("'#1C1C1C'")}}, "textSize": lit("11D")}}]
+        v["visual"]["objects"]["numericInputStyle"] = [{"properties": {"fontColor": white, "background": {"solid": {"color": lit("'#333333'")}}}}]
+        v["visual"]["objects"]["slider"] = [{"properties": {"show": lit("true"), "color": white}}]
+        v["visual"]["objects"]["header"] = [{"properties": {"show": lit("false")}}]
+        if col[2] == "c" and col[0].startswith("pbi_"):       # real dimension column: hide the DirectQuery "(Blank)" member
+            e, pr = col[0], col[1]
+            v["filterConfig"] = {"filters": [{"name": "noblank_" + name, "type": "Categorical",
+                "field": {"Column": {"Expression": {"SourceRef": {"Entity": e}}, "Property": pr}},
+                "filter": {"Version": 2, "From": [{"Name": "t", "Entity": e, "Type": 0}],
+                           "Where": [{"Condition": {"Not": {"Expression": {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": pr}}],
+                                                                                   "Values": [[{"Literal": {"Value": "null"}}]]}}}}}]}}]}
     if vtype == "card":
         v["visual"]["objects"]["categoryLabels"] = [{"properties": {"show": lit("false")}}]
         v["visual"]["objects"]["labels"] = [{"properties": {"labelDisplayUnits": lit("1D")}}]   # full INR figures, no K/M
@@ -290,9 +304,9 @@ def build_report(root):
     (d / "version.json").write_text(json.dumps({"$schema": f"{SCH}/versionMetadata/1.0.0/schema.json", "version": "2.0.0"}, indent=2), encoding="utf-8")
     res = r / "StaticResources" / "RegisteredResources"; res.mkdir(parents=True)
     (res / "SentinelTheme.json").write_text(json.dumps({
-        "name": "SENTINEL midnight", "dataColors": ["#22D3EE", "#F59E0B", "#10B981", "#EF4444", "#A78BFA", "#38BDF8", "#F97316", "#5EEAD4"],
-        "background": "#0B1426", "foreground": "#E6EDF7", "tableAccent": "#22D3EE", "good": "#10B981", "neutral": "#F59E0B", "bad": "#EF4444",
-        "textClasses": {"title": {"color": "#E6EDF7", "fontFace": "Segoe UI Semibold"}, "label": {"color": "#8EA3C4"}}}, indent=2), encoding="utf-8")
+        "name": "SENTINEL monochrome", "dataColors": ["#FFFFFF", "#B3B3B3", "#8A8A8A", "#666666", "#4D4D4D", "#D9D9D9", "#F59E0B", "#22C55E"],
+        "background": "#000000", "foreground": "#FFFFFF", "tableAccent": "#FFFFFF", "good": "#10B981", "neutral": "#F59E0B", "bad": "#EF4444",
+        "textClasses": {"title": {"color": "#FFFFFF", "fontFace": "Segoe UI Semibold"}, "label": {"color": "#B3B3B3"}}}, indent=2), encoding="utf-8")
     (d / "report.json").write_text(json.dumps({"$schema": f"{SCH}/report/1.0.0/schema.json",
         "themeCollection": {"customTheme": {"name": "SentinelTheme.json", "reportVersionAtImport": "5.55", "type": "RegisteredResources"}},
         "resourcePackages": [{"name": "RegisteredResources", "type": "RegisteredResources",
@@ -304,8 +318,8 @@ def build_report(root):
         pd_ = d / "pages" / pkey; (pd_ / "visuals").mkdir(parents=True); order.append(pkey)
         (pd_ / "page.json").write_text(json.dumps({"$schema": f"{SCH}/page/1.0.0/schema.json", "name": pkey, "displayName": title,
             "displayOption": "FitToPage", "height": 720, "width": 1280,
-            "objects": {"background": [{"properties": {"color": {"solid": {"color": lit("'#0B1426'")}}, "transparency": lit("0D")}}],
-                        "outspace": [{"properties": {"color": {"solid": {"color": lit("'#0B1426'")}}}}],
+            "objects": {"background": [{"properties": {"color": {"solid": {"color": lit("'#000000'")}}, "transparency": lit("0D")}}],
+                        "outspace": [{"properties": {"color": {"solid": {"color": lit("'#000000'")}}}}],
                         # automatic page refresh every minute (DirectQuery); format captured from Desktop save
                         "pageRefresh": [{"properties": {"show": lit("true"), "duration": lit("'PT1M'")}}]}}, indent=2), encoding="utf-8")
         # tab order: Desktop focuses the HIGHEST tabOrder first -> reading order gets descending values
