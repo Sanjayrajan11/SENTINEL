@@ -44,7 +44,7 @@ RETURN IF ( NOT HASONEVALUE ( pbi_dim_node[node_id] ), "Pick one service on the 
     IF ( ISBLANK ( best ), "No feasible, safety-approved alternative is configured for this service, so waiting is the only modelled option (scenario estimate " & t_w & ").",
         "Waiting " & FORMAT ( [Outage Hours Value], "0.0" ) & " h at " & t_h & "/h costs " & t_w & ". Best fallback (" & [Best Option Name] & ") costs " & t_b
         & IF ( best < w, ", saving " & t_s & "; it pays off beyond " & FORMAT ( [Best Break-even Hours], "0.00" ) & " h of outage.",
-               ", so waiting is cheaper by " & t_s & "; a fallback only pays off beyond " & FORMAT ( [Best Break-even Hours], "0.00" ) & " h." )
+               ", so waiting is cheaper by " & t_s & IF ( ISBLANK ( [Best Break-even Hours] ), "; at zero hourly exposure there is nothing to save, so no fallback can pay off.", "; a fallback only pays off beyond " & FORMAT ( [Best Break-even Hours], "0.00" ) & " h." ) )
         & " Scenario estimate from your assumptions; never executed automatically." ) ) )"""
 
 

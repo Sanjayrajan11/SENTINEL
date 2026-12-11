@@ -163,3 +163,56 @@ Evidence: owner publish f8a5475 (370 files), local HEAD == origin/main, fresh-cl
 | Power BI Vendors: window 90 | UNTESTED | |
 
 Note: repo screenshots `docs/screenshots/live_*.png` are Streamlit captures; Power BI pages were verified live in Desktop and are not stored as image files.
+
+## Final edge-case acceptance round (11 Dec 2026, 13:13-13:50 IST)
+
+**Totals:** 121 tests executed - 96 automated (all pass; 76 existing + 20 new in `tests/test_edge_cases.py`) and 25 manual/UI checks (24 passed first time, 1 failed and was fixed + re-verified). 6 items UNTESTED (listed below). Production pipeline was never disrupted; failure-path tests ran only on a throwaway sandbox database with `edge_*` fixtures that were deleted afterwards.
+
+### Defect register (this round)
+| # | Defect | Resolution | Evidence |
+|---|---|---|---|
+| D13 | Decisions page, zero hourly exposure: reasoning text read "a fallback only pays off beyond  h." (blank break-even) | DAX `REASON` measure now says "at zero hourly exposure there is nothing to save, so no fallback can pay off." | Desktop re-check after rebuild: text correct; `tests/test_pbip.py` 10/10 |
+
+### Evidence per criterion
+| Criterion | Result | Evidence |
+|---|---|---|
+| Delivery Tracking (Desktop) | PASS | "Not configured" / N/A / "No mitigation model configured for this service"; cost of waiting 6,00,000 only |
+| Vendors 7/30/90-day filter | PASS (UI and independent PostgreSQL cross-check) | 7 d = 50, 30 d = 143, 90 d = 201; per-vendor bars sum to 201 (55+53+51+27+10+2+2+1+0); Cloudflare 7 d = 28 matches bar chart. Independent DB check (`tests/verify_windows.ps1`, read-only role, same rule: IST start date >= today - N): ALL = 50 / 143 / 201, exactly matching Power BI; vendor-level totals reconcile (e.g. Cloudflare 28/54/55, GitHub 5/28/53, Zoom 5/28/51, OpenAI 8/27/27, Atlassian Jira 3/5/10). Raw output: `docs/window_check_db.txt` (vendor names and counts only; checked, no credentials or personal data) |
+| Six services x parameter combos | PASS | Payments (2,50,000/0.80/3 h; 40,000; 20,000; fraction 0.10; 0 h; 0 exposure), CI/CD (20,000 x 0.10 x 0 h), Auth, AI Assist, Delivery Tracking, Team Collaboration |
+| Independent calculation | PASS | Hand checks: Payments 40,000 x 0.8 x 3 h -> wait 96,000, queue 52,600, saving 43,400, break-even 0.53 h, failover 64,000 (BE 1.89 h); 20,000 -> wait 48,000, queue 28,800, failover 52,000 (saving -4,000); CI/CD switching cost 150 USD = 13,905 INR (live FX 92.70), BE 9.69 h. Automated grid: 3 services with options x 5 rates x 3 fractions x 7 durations vs separately-derived cost integral, plus break-even boundary checks |
+| Unconfigured / unsafe options | PASS | AI Assist, Delivery Tracking, Team Collaboration: wait only; Auth `break_glass` excluded with reason "fails safety check" and shown as "No approved option" |
+| Missing / zero / duplicate / failed / stale / recovery | PASS (isolated) | `tests/test_edge_cases.py`: 3 identical rows -> 1 stored, re-run 0 changes, changed row updated; failing source -> DEGRADED + error logged, last success preserved, recovery -> OK; mid-write failure rolled back; stale (>3 intervals) -> STALE; never-succeeded; vendor with no incidents -> UNKNOWN, never healthy |
+| LIVE / STALE / DEGRADED / OFFLINE / UNKNOWN indicators | PASS | 11-case boundary matrix in `test_status_indicators_match_conditions`; live LIVE observed with real freshness 1-14 min and 16/16 healthy sources |
+| Deployed Streamlit | PASS except items below | LIVE pulse (`s-pill live`, `s-pulse`), auto-refresh selector + countdown ("every 30 min", next 14:00), 15/15 sources, 3D twin, 3D radial tab renders, camera presets Isometric/Top/Front/Side set the expected camera vectors, 2D map, mobile layout |
+| Power BI 7 pages | PASS | Navigation by buttons, fit-to-page 90%, no clipping; screenshots `docs/screenshots/powerbi_1..7_*.png` inspected for clipping/errors/sensitive data (none; no names, tokens or paths) |
+| Regression | PASS | 96 passed, 0 failed (sandbox PostgreSQL 16, throwaway DB) |
+
+### UNTESTED (not claimed)
+1. ~~Independent database cross-check of the 7/30/90 counts~~ - now PASS (see evidence table).
+2. Mouse drag-rotate and wheel-zoom on the deployed 3D charts (standard Plotly controls; camera presets verified programmatically).
+3. Replay propagation on the deployed app: the control only appears when a service is failing; production was not disrupted to force it.
+4. Overview slicer/cross-filter combinations in Desktop.
+5. Live production stale/failed-ingestion states (isolated fixtures used instead, by design).
+6. Final published revision and fresh-clone re-run (owner steps below).
+
+### Minor cosmetic observations (not functional defects)
+- Auth: the "Wait vs option" chart still lists the excluded break-glass option name on its axis with only the wait bar.
+- Decisions reasoning box shows a small scrollbar when the text wraps to three lines.
+- Decisions visuals take 5-10 s to repaint after a slicer change (DirectQuery).
+
+### Update 13:40 IST - database cross-check
+Owner ran `tests\verify_windows.ps1`: PostgreSQL gives 50 (7 d), 143 (30 d), 201 (90 d) incidents, identical to Power BI; per-vendor rows sum to the same totals (7 d: 0+0+3+28+5+0+0+8+1+5 = 50; 90 d: 2+0+10+55+53+2+0+27+1+51 = 201). Counts now: 122 executed checks, 121 passed first time, 1 failed and fixed, 5 UNTESTED.
+
+### Final status and score
+**ACCEPTED for the existing project scope** pending only the owner's final publish and fresh-clone confirmation. Zero unresolved functional defects known; cosmetic items and architectural limits above remain. Not claimed as production-ready (laptop-hosted ingestion).
+
+| Criterion | Score | Basis |
+|---|---|---|
+| Business problem and relevance (20) | 17 | real vendor/KEV/SLA data; hypothetical clients |
+| Data integration and automation (20) | 18 | 16 live sources every 15 min; independent DB reconciliation; laptop-dependent |
+| Analytical and decision engine (20) | 17 | independently verified grid; 3 of 6 services modelled |
+| Power BI design and usability (15) | 13 | 7 pages, screenshots; DirectQuery repaint lag, no native graph/animation |
+| Streamlit functionality (10) | 8 | live pulse, 3D/2D, mobile; replay and mouse controls untested on cloud |
+| Testing and reliability (10) | 9 | 96 automated + manual; some scenarios untested by design |
+| Documentation and deployment (5) | 4 | final publish pending |
+| **Total** | **86 / 100** | provisional until final published revision is verified |

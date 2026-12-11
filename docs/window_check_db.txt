@@ -1,0 +1,33 @@
+ALL|7|50
+ALL|30|143
+ALL|90|201
+Amazon Web Services|7|0
+Amazon Web Services|30|0
+Amazon Web Services|90|2
+Atlassian|7|0
+Atlassian|30|0
+Atlassian|90|0
+Atlassian Jira|7|3
+Atlassian Jira|30|5
+Atlassian Jira|90|10
+Cloudflare|7|28
+Cloudflare|30|54
+Cloudflare|90|55
+GitHub|7|5
+GitHub|30|28
+GitHub|90|53
+Google Cloud|7|0
+Google Cloud|30|0
+Google Cloud|90|2
+Microsoft Azure|7|0
+Microsoft Azure|30|0
+Microsoft Azure|90|0
+OpenAI|7|8
+OpenAI|30|27
+OpenAI|90|27
+Slack|7|1
+Slack|30|1
+Slack|90|1
+Zoom|7|5
+Zoom|30|28
+Zoom|90|51

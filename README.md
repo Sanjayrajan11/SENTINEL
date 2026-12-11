@@ -60,3 +60,18 @@ NVD notice: this product uses the NVD API but is not endorsed or certified by th
 - Power BI has no native dependency-graph or 3D visual: the Digital Twin page shows four state-coloured layer cards plus the configured dependency paths. The 3D twin and 2D network are in the Streamlit app.
 - Client projects and mitigation options are configured hypotheticals (`config/`); decision figures are scenario estimates and are never executed.
 - Ingestion needs the laptop awake with local PostgreSQL and Task Scheduler; gaps are shown, not interpolated.
+
+
+## Power BI screenshots (Desktop, live data)
+![Overview](docs/screenshots/powerbi_1_overview.png)
+![Vendors](docs/screenshots/powerbi_2_vendors.png)
+![Digital Twin](docs/screenshots/powerbi_3_digital_twin.png)
+![Cyber Risk](docs/screenshots/powerbi_4_cyber_risk.png)
+![Decisions](docs/screenshots/powerbi_5_decisions.png)
+![SLA Recovery](docs/screenshots/powerbi_6_sla_recovery.png)
+![Data Health](docs/screenshots/powerbi_7_data_health.png)
+
+## Verification and limitations (final)
+- 96 automated tests (decision engine vs an independent derivation, failure/duplicate/stale/recovery paths on a throwaway database, status-indicator rules, PBIP structure). Details: `docs/ACCEPTANCE_REPORT.md`.
+- Architectural limits: ingestion runs on a laptop (Task Scheduler + local PostgreSQL), so freshness depends on it being awake; the cloud app uses 15 live sources, the laptop path 16; only Payments, Auth and CI/CD have mitigation models (Auth's only option is excluded as unsafe); client projects are hypothetical; Power BI cannot animate the LIVE indicator or draw a native 3D/dependency graph (Streamlit provides those).
+- Decision figures are scenario estimates from assumptions in `config/assumptions.yaml`; nothing is executed automatically.
