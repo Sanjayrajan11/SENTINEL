@@ -142,3 +142,24 @@ Live evidence this round: unattended ingestions at 12:13 and 12:28 (freshness re
 Regression: 76 tests passed (sandbox PostgreSQL 16). Secrets audit over 370 tracked/untracked non-ignored files: no matches; `config/sentinel.cred` is git-ignored.
 
 Open blockers (owner-run, cannot be done from this session): `tests\publish_github.ps1`, verifying local HEAD equals origin/main, Streamlit Cloud redeploy check (desktop, mobile, 3D twin, pulse), `tests\fresh_clone_test.ps1`, `tests\capture_screenshots.ps1` for stored full-page screenshots. Still untested: all 7 pages were inspected live in Desktop, but I did not click through every slicer combination or fit-to-page view.
+
+## Final verification round (11 Dec 2026, 12:53-13:05 IST)
+
+Evidence: owner publish f8a5475 (370 files), local HEAD == origin/main, fresh-clone test 42/42, no credential/db files tracked.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Deployed Streamlit: LIVE pill + pulse | PASS | iframe DOM: class `s-pill live`, animation `s-pulse` 2 s, "data 24 min old" |
+| Deployed Streamlit: auto-refresh | PASS | selector "every 30 min", last refresh + next-in countdown shown |
+| Deployed Streamlit: mobile 375x812 | PASS | stacked layout, sidebar drawer |
+| Deployed Streamlit: 2D map, 3D twin | PASS | layered nodes/edges render; 3D layer planes render |
+| Streamlit radial 3D tab, camera, replay on cloud | UNTESTED on cloud (verified in laptop screenshots only) | |
+| Power BI Decisions: Payments, Auth, AI Assist | PASS | earlier round |
+| Power BI Decisions: CI/CD | PASS | cost 2,93,907; saving 3,06,093; break-even 1.09 h (formula: 6,00,000 - saving) |
+| Power BI Decisions: Team Collaboration | PASS | "Not configured" / N/A, cost of waiting 6,00,000 only |
+| Power BI Decisions: Delivery Tracking | UNTESTED interactively (same no-model path as Team Collaboration/AI Assist) | |
+| Power BI Vendors: window 7 / 30 | PASS | 7 d = 50 incidents, 30 d = 143 |
+| Power BI Vendors: vendor select (Cloudflare) | PASS | 28 incidents (matches bar chart), DEGRADED, MTTR 0.87 h; all-vendor charts unaffected |
+| Power BI Vendors: window 90 | UNTESTED | |
+
+Note: repo screenshots `docs/screenshots/live_*.png` are Streamlit captures; Power BI pages were verified live in Desktop and are not stored as image files.
