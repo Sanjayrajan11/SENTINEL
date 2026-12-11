@@ -9,6 +9,30 @@ table pbi_sla
 		formatString: 0
 		lineageTag: 4a845728-7197-5f19-ada2-880ff42d7812
 
+	measure 'SLA Rows' = COUNTROWS ( pbi_sla ) + 0
+		formatString: 0
+		lineageTag: 5b467b21-84bb-54b3-9b0c-6ca1af6f2e4e
+
+	measure 'SLA OK Rows' = CALCULATE ( COUNTROWS ( pbi_sla ), pbi_sla[status] = "OK" ) + 0
+		formatString: 0
+		lineageTag: 3ecd4d64-a102-59ac-bd79-f694a9b8e831
+
+	measure 'SLA Potentially Eligible' = CALCULATE ( COUNTROWS ( pbi_sla ), LEFT ( pbi_sla[eligibility], 11 ) = "POTENTIALLY" ) + 0
+		formatString: 0
+		lineageTag: 2aa9ba0b-99f6-50bb-b3e9-72a71a5749a1
+
+	measure 'Credit Card' = ```
+			VAR n = ROUND ( [Estimated Credit INR], 0 )
+			RETURN IF ( [SLA OK Rows] = 0, "No rows evaluated", "₹ " & IF ( n >= 10000000, INT ( n / 10000000 ) & "," & FORMAT ( INT ( MOD ( n, 10000000 ) / 100000 ), "00" ) & "," & FORMAT ( INT ( MOD ( n, 100000 ) / 1000 ), "00" ) & "," & FORMAT ( MOD ( n, 1000 ), "000" ), IF ( n >= 100000, INT ( n / 100000 ) & "," & FORMAT ( INT ( MOD ( n, 100000 ) / 1000 ), "00" ) & "," & FORMAT ( MOD ( n, 1000 ), "000" ), IF ( n >= 1000, INT ( n / 1000 ) & "," & FORMAT ( MOD ( n, 1000 ), "000" ), n & "" ) ) ) & " on " & [SLA OK Rows] & " evaluated row(s)" )
+			```
+		lineageTag: 919d0af4-8dd6-5104-946d-ed838620d41a
+
+	measure 'Coverage Card' = FORMAT ( DIVIDE ( [SLA OK Rows], [SLA Rows], 0 ), "0%" ) & " evaluated (" & [SLA OK Rows] & " of " & [SLA Rows] & " rows)"
+		lineageTag: 225916e0-e704-535c-8890-388c322cb12c
+
+	measure 'SLA Credit Note' = "Unknown, not zero (" & [SLA Rows Unknown] & "/" & [SLA Rows] & " rows)"
+		lineageTag: aec640b1-f1ef-5474-9ce3-859e6ff5b0a7
+
 	column sla_id
 		dataType: string
 		lineageTag: d2787eb0-1dbf-593f-867d-44864d0a02fa
@@ -120,6 +144,16 @@ table pbi_sla
 		sourceColumn: label
 
 		annotation SummarizationSetBy = Automatic
+
+	column 'Eligibility Short' = IF ( ISBLANK ( pbi_sla[eligibility] ), "Unknown", IF ( LEFT ( pbi_sla[eligibility], 11 ) = "POTENTIALLY", "Potentially eligible", IF ( LEFT ( pbi_sla[eligibility], 3 ) = "NOT", "Not eligible", "Unknown" ) ) )
+		dataType: string
+		lineageTag: 7bcc7179-0692-5038-a58f-392af9f205ec
+		summarizeBy: none
+
+	column 'Eligibility Display' = IF ( ISBLANK ( pbi_sla[eligibility] ), "Unknown / insufficient data", pbi_sla[eligibility] )
+		dataType: string
+		lineageTag: caab9665-6f3b-54e6-845c-8f2d62270347
+		summarizeBy: none
 
 	partition pbi_sla = m
 		mode: directQuery

@@ -10,8 +10,8 @@
     "#F59E0B",
     "#22C55E"
   ],
-  "background": "#000000",
-  "foreground": "#FFFFFF",
+  "background": "#08090B",
+  "foreground": "#F5F5F5",
   "tableAccent": "#FFFFFF",
   "good": "#10B981",
   "neutral": "#F59E0B",

@@ -2,193 +2,42 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "sla_recovery_03",
   "position": {
-    "x": 24,
-    "y": 186,
-    "z": 100,
-    "width": 1232,
-    "height": 514,
-    "tabOrder": 100
+    "x": 730,
+    "y": 10,
+    "z": 2300,
+    "width": 118,
+    "height": 34,
+    "tabOrder": 2300
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "actionButton",
     "query": {
-      "queryState": {
-        "Values": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_sla"
-                    }
-                  },
-                  "Property": "service"
-                }
-              },
-              "queryRef": "pbi_sla.service",
-              "nativeQueryRef": "service"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_sla"
-                    }
-                  },
-                  "Property": "month"
-                }
-              },
-              "queryRef": "pbi_sla.month",
-              "nativeQueryRef": "month"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_sla"
-                    }
-                  },
-                  "Property": "status"
-                }
-              },
-              "queryRef": "pbi_sla.status",
-              "nativeQueryRef": "status"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_sla"
-                    }
-                  },
-                  "Property": "uptime_pct"
-                }
-              },
-              "queryRef": "pbi_sla.uptime_pct",
-              "nativeQueryRef": "uptime_pct"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_sla"
-                    }
-                  },
-                  "Property": "credit_pct"
-                }
-              },
-              "queryRef": "pbi_sla.credit_pct",
-              "nativeQueryRef": "credit_pct"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_sla"
-                    }
-                  },
-                  "Property": "credit_inr"
-                }
-              },
-              "queryRef": "pbi_sla.credit_inr",
-              "nativeQueryRef": "credit_inr"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_sla"
-                    }
-                  },
-                  "Property": "eligibility"
-                }
-              },
-              "queryRef": "pbi_sla.eligibility",
-              "nativeQueryRef": "eligibility"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_sla"
-                    }
-                  },
-                  "Property": "claim_deadline"
-                }
-              },
-              "queryRef": "pbi_sla.claim_deadline",
-              "nativeQueryRef": "claim_deadline"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_sla"
-                    }
-                  },
-                  "Property": "downtime_basis"
-                }
-              },
-              "queryRef": "pbi_sla.downtime_basis",
-              "nativeQueryRef": "downtime_basis"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_sla"
-                    }
-                  },
-                  "Property": "reason"
-                }
-              },
-              "queryRef": "pbi_sla.reason",
-              "nativeQueryRef": "reason"
-            }
-          ]
-        }
-      }
+      "queryState": {}
     },
     "objects": {
-      "grid": [
+      "icon": [
         {
           "properties": {
-            "imageHeight": {
+            "shapeType": {
               "expr": {
                 "Literal": {
-                  "Value": "36D"
+                  "Value": "'blank'"
                 }
               }
             }
+          },
+          "selector": {
+            "id": "default"
           }
         }
-      ]
-    },
-    "visualContainerObjects": {
-      "title": [
+      ],
+      "text": [
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Credit eligibility, estimated credit and claim window'"
+                  "Value": "'Digital Twin'"
                 }
               }
             },
@@ -197,16 +46,38 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'"
+                      "Value": "'#F5F5F5'"
                     }
                   }
                 }
               }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
             }
+          },
+          "selector": {
+            "id": "default"
           }
-        }
-      ],
-      "background": [
+        },
         {
           "properties": {
             "show": {
@@ -215,13 +86,19 @@
                   "Value": "true"
                 }
               }
-            },
-            "color": {
+            }
+          }
+        }
+      ],
+      "fill": [
+        {
+          "properties": {
+            "fillColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1C1C1C'"
+                      "Value": "'#202329'"
                     }
                   }
                 }
@@ -234,10 +111,77 @@
                 }
               }
             }
+          },
+          "selector": {
+            "id": "default"
+          }
+        },
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
           }
         }
       ],
-      "border": [
+      "outline": [
+        {
+          "properties": {
+            "lineColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#30343B'"
+                    }
+                  }
+                }
+              }
+            },
+            "weight": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        },
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Go to the Digital Twin page'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualLink": [
         {
           "properties": {
             "show": {
@@ -247,41 +191,23 @@
                 }
               }
             },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#333333'"
-                    }
-                  }
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'PageNavigation'"
                 }
               }
             },
-            "radius": {
+            "navigationSection": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "general": [
-        {
-          "properties": {
-            "altText": {
-              "expr": {
-                "Literal": {
-                  "Value": "'SLA rows with uptime, tier, credit, eligibility, claim deadline and basis'"
+                  "Value": "'digital_twin'"
                 }
               }
             }
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
+    }
   }
 }

@@ -20,6 +20,12 @@ table pbi_vendor_live
 		formatString: 0
 		lineageTag: 7c4006b9-235c-554b-bace-3b08a350dc60
 
+	measure 'Selected Vendor' = SELECTEDVALUE ( pbi_vendor_live[vendor_name], "All vendors" )
+		lineageTag: be3b9a09-63ed-57ec-b7ec-d91491e7dd46
+
+	measure 'Vendor Status Badge' = IF ( HASONEVALUE ( pbi_vendor_live[vendor_id] ), SWITCH ( SELECTEDVALUE ( pbi_vendor_live[live_state] ), "HEALTHY", UNICHAR ( 128994 ) & " HEALTHY", "NO_REPORTED_ISSUE", UNICHAR ( 128994 ) & " NO REPORTED ISSUE", "AT_RISK", UNICHAR ( 128992 ) & " AT RISK", "DEGRADED", UNICHAR ( 128992 ) & " DEGRADED", "CRITICAL", UNICHAR ( 128308 ) & " CRITICAL", "OK", UNICHAR ( 128994 ) & " OK", "ok", UNICHAR ( 128994 ) & " OK", "STALE", UNICHAR ( 128992 ) & " STALE", "FAILED", UNICHAR ( 128308 ) & " FAILED", "UNKNOWN", UNICHAR ( 9898 ) & " UNKNOWN", SELECTEDVALUE ( pbi_vendor_live[live_state] ) ), "Select one vendor" )
+		lineageTag: 4b99b0b7-d5ae-51db-8c29-1bf7546d6b0f
+
 	column vendor_id
 		dataType: string
 		lineageTag: 9e090905-8869-5d7d-8907-a492e616770e

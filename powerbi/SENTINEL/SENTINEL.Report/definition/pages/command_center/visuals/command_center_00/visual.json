@@ -2,78 +2,62 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "command_center_00",
   "position": {
-    "x": 24,
-    "y": 20,
-    "z": 1100,
-    "width": 300,
-    "height": 150,
-    "tabOrder": 1100
+    "x": 16,
+    "y": 2,
+    "z": 2700,
+    "width": 360,
+    "height": 58,
+    "tabOrder": 2700
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "textbox",
     "query": {
-      "queryState": {
-        "Values": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_kpi"
-                    }
-                  },
-                  "Property": "Page Image command_center"
-                }
-              },
-              "queryRef": "pbi_kpi.Page Image command_center",
-              "nativeQueryRef": "Page Image command_center"
-            }
-          ]
-        }
-      }
+      "queryState": {}
     },
     "objects": {
-      "grid": [
+      "general": [
         {
           "properties": {
-            "imageHeight": {
-              "expr": {
-                "Literal": {
-                  "Value": "110D"
-                }
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "SENTINEL  |  Overview",
+                    "textStyle": {
+                      "fontSize": "15pt",
+                      "fontWeight": "bold",
+                      "color": "#F5F5F5",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Enterprise Disruption Intelligence",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "fontWeight": "normal",
+                      "color": "#B8BDC7",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
               }
-            }
+            ]
           }
         }
       ]
     },
     "visualContainerObjects": {
-      "title": [
+      "general": [
         {
           "properties": {
-            "show": {
+            "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'SENTINEL'"
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#FFFFFF'"
-                    }
-                  }
+                  "Value": "'SENTINEL  |  Overview (heading)'"
                 }
               }
             }
@@ -86,76 +70,13 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#1C1C1C'"
-                    }
-                  }
-                }
-              }
-            },
-            "transparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "border": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#333333'"
-                    }
-                  }
-                }
-              }
-            },
-            "radius": {
-              "expr": {
-                "Literal": {
-                  "Value": "12D"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "general": [
-        {
-          "properties": {
-            "altText": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Isometric illustration for the command center page'"
+                  "Value": "false"
                 }
               }
             }
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
+    }
   }
 }

@@ -13,6 +13,14 @@ table pbi_ingest_runs
 		formatString: 0
 		lineageTag: 5900404c-acff-5ce1-a3ab-118151f9d169
 
+	measure 'Runs OK' = CALCULATE ( COUNTROWS ( pbi_ingest_runs ), pbi_ingest_runs[status] = "ok" ) + 0
+		formatString: 0
+		lineageTag: 1b3c5ab3-c164-542c-9218-e379b38efb05
+
+	measure 'Runs Failed' = CALCULATE ( COUNTROWS ( pbi_ingest_runs ), pbi_ingest_runs[status] <> "ok" ) + 0
+		formatString: 0
+		lineageTag: d2f62885-72e3-5b4d-b131-d888e313513f
+
 	column run_id
 		dataType: int64
 		lineageTag: 05dc3ffd-4098-5d19-a413-9a13c61466a7

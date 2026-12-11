@@ -1,0 +1,19 @@
+table 'Trend Window'
+	lineageTag: 97b546e8-c00b-55ff-9922-5b4689bc38a5
+
+	measure 'Trend Window Value' = SELECTEDVALUE ( 'Trend Window'[Trend Window], 30 )
+		lineageTag: 2e697ae3-6952-542c-bf17-2a89fd427cb3
+
+	column 'Trend Window'
+		dataType: int64
+		lineageTag: edaf3134-3669-5c66-af65-adf924ba65eb
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Trend Window' = calculated
+		mode: import
+		source = {7, 30, 90}
+
+	annotation PBI_Id = a510f55b87845296bb066f4415f48840

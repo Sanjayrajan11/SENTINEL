@@ -2,71 +2,42 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "digital_twin_03",
   "position": {
-    "x": 24,
-    "y": 456,
-    "z": 100,
-    "width": 1232,
-    "height": 244,
-    "tabOrder": 100
+    "x": 730,
+    "y": 10,
+    "z": 2600,
+    "width": 118,
+    "height": 34,
+    "tabOrder": 2600
   },
   "visual": {
-    "visualType": "clusteredBarChart",
+    "visualType": "actionButton",
     "query": {
-      "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_node_state"
-                    }
-                  },
-                  "Property": "state"
-                }
-              },
-              "queryRef": "pbi_node_state.state",
-              "nativeQueryRef": "state"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_node_state"
-                    }
-                  },
-                  "Property": "Services Not OK"
-                }
-              },
-              "queryRef": "pbi_node_state.Services Not OK",
-              "nativeQueryRef": "Services Not OK"
-            }
-          ]
-        }
-      }
+      "queryState": {}
     },
-    "objects": {},
-    "visualContainerObjects": {
-      "title": [
+    "objects": {
+      "icon": [
         {
           "properties": {
-            "show": {
+            "shapeType": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "'blank'"
                 }
               }
-            },
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "text": [
+        {
+          "properties": {
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Services not OK by state'"
+                  "Value": "'Digital Twin'"
                 }
               }
             },
@@ -75,16 +46,38 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'"
+                      "Value": "'#08090B'"
                     }
                   }
                 }
               }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
             }
+          },
+          "selector": {
+            "id": "default"
           }
-        }
-      ],
-      "background": [
+        },
         {
           "properties": {
             "show": {
@@ -93,13 +86,19 @@
                   "Value": "true"
                 }
               }
-            },
-            "color": {
+            }
+          }
+        }
+      ],
+      "fill": [
+        {
+          "properties": {
+            "fillColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1C1C1C'"
+                      "Value": "'#F5F5F5'"
                     }
                   }
                 }
@@ -112,10 +111,77 @@
                 }
               }
             }
+          },
+          "selector": {
+            "id": "default"
+          }
+        },
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
           }
         }
       ],
-      "border": [
+      "outline": [
+        {
+          "properties": {
+            "lineColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#30343B'"
+                    }
+                  }
+                }
+              }
+            },
+            "weight": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        },
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Go to the Digital Twin page'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualLink": [
         {
           "properties": {
             "show": {
@@ -125,41 +191,23 @@
                 }
               }
             },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#333333'"
-                    }
-                  }
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'PageNavigation'"
                 }
               }
             },
-            "radius": {
+            "navigationSection": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "general": [
-        {
-          "properties": {
-            "altText": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Count of services not healthy by state'"
+                  "Value": "'digital_twin'"
                 }
               }
             }
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
+    }
   }
 }

@@ -3,8 +3,8 @@
   "name": "digital_twin",
   "displayName": "Business Digital Twin and Cascade",
   "displayOption": "FitToPage",
-  "height": 720,
-  "width": 1280,
+  "height": 768,
+  "width": 1366,
   "objects": {
     "background": [
       {
@@ -14,7 +14,7 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#000000'"
+                    "Value": "'#08090B'"
                   }
                 }
               }
@@ -38,7 +38,7 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#000000'"
+                    "Value": "'#08090B'"
                   }
                 }
               }
@@ -67,5 +67,67 @@
         }
       }
     ]
-  }
+  },
+  "visualInteractions": [
+    {
+      "source": "digital_twin_22",
+      "target": "digital_twin_21",
+      "type": "NoFilter"
+    },
+    {
+      "source": "digital_twin_23",
+      "target": "digital_twin_21",
+      "type": "NoFilter"
+    },
+    {
+      "source": "digital_twin_24",
+      "target": "digital_twin_21",
+      "type": "NoFilter"
+    },
+    {
+      "source": "digital_twin_21",
+      "target": "digital_twin_22",
+      "type": "NoFilter"
+    },
+    {
+      "source": "digital_twin_23",
+      "target": "digital_twin_22",
+      "type": "NoFilter"
+    },
+    {
+      "source": "digital_twin_24",
+      "target": "digital_twin_22",
+      "type": "NoFilter"
+    },
+    {
+      "source": "digital_twin_21",
+      "target": "digital_twin_23",
+      "type": "NoFilter"
+    },
+    {
+      "source": "digital_twin_22",
+      "target": "digital_twin_23",
+      "type": "NoFilter"
+    },
+    {
+      "source": "digital_twin_24",
+      "target": "digital_twin_23",
+      "type": "NoFilter"
+    },
+    {
+      "source": "digital_twin_21",
+      "target": "digital_twin_24",
+      "type": "NoFilter"
+    },
+    {
+      "source": "digital_twin_22",
+      "target": "digital_twin_24",
+      "type": "NoFilter"
+    },
+    {
+      "source": "digital_twin_23",
+      "target": "digital_twin_24",
+      "type": "NoFilter"
+    }
+  ]
 }

@@ -13,6 +13,40 @@ table pbi_node_state
 		formatString: dd mmm yyyy hh:nn
 		lineageTag: 7f1faad4-ece6-5f47-bb87-d791b15ef0aa
 
+	measure 'Node Count' = COUNTROWS ( pbi_node_state )
+		formatString: 0
+		lineageTag: a6a4671e-9096-54c2-a1aa-cb33b648ddef
+
+	measure 'Severity Rank' = MAX ( pbi_node_state[state_rank] )
+		formatString: 0
+		lineageTag: dabcbc17-8f32-5f52-817e-f3359edbee92
+
+	measure 'Nodes Affected' = CALCULATE ( COUNTROWS ( pbi_node_state ), NOT pbi_node_state[state] IN { "HEALTHY", "NO_REPORTED_ISSUE" } ) + 0
+		formatString: 0
+		lineageTag: d68c3b3d-d81d-5770-965f-7676482c4d5f
+
+	measure 'Max Depth' = MAX ( pbi_node_state[depth] )
+		formatString: 0
+		lineageTag: 54f1ad55-0462-54d0-a015-59ff17d5f39f
+
+	measure 'Node Badge' = SWITCH ( SELECTEDVALUE ( pbi_node_state[state] ), "HEALTHY", UNICHAR ( 128994 ) & " HEALTHY", "NO_REPORTED_ISSUE", UNICHAR ( 128994 ) & " NO REPORTED ISSUE", "AT_RISK", UNICHAR ( 128992 ) & " AT RISK", "DEGRADED", UNICHAR ( 128992 ) & " DEGRADED", "CRITICAL", UNICHAR ( 128308 ) & " CRITICAL", "OK", UNICHAR ( 128994 ) & " OK", "ok", UNICHAR ( 128994 ) & " OK", "STALE", UNICHAR ( 128992 ) & " STALE", "FAILED", UNICHAR ( 128308 ) & " FAILED", "UNKNOWN", UNICHAR ( 9898 ) & " UNKNOWN", SELECTEDVALUE ( pbi_node_state[state] ) )
+		lineageTag: 2fe7049e-2ec8-55a6-842a-e03cf87392ab
+
+	measure 'Layer X' = SWITCH ( SELECTEDVALUE ( pbi_node_state[node_type] ), "component", 1, "node", 2, "service", 3, "client", 4 )
+		formatString: 0
+		lineageTag: 67924e6a-8ce7-5883-983d-078bdfb0ab99
+
+	measure 'Layer Y' = ```
+			VAR t = SELECTEDVALUE ( pbi_node_state[node_type] )
+			VAR n = SELECTEDVALUE ( pbi_node_state[node_name] )
+			RETURN IF ( ISBLANK ( t ), BLANK (), COUNTROWS ( FILTER ( ALL ( pbi_node_state[node_type], pbi_node_state[node_name] ), pbi_node_state[node_type] = t && pbi_node_state[node_name] <= n ) ) )
+			```
+		formatString: 0
+		lineageTag: 83a8cca5-c20d-53f3-94dd-12c775ab690b
+
+	measure 'Disruption Status' = IF ( [Nodes Affected] = 0, "No active disruption in the modelled stack", [Nodes Affected] & " node(s) affected, deepest level " & [Max Depth] )
+		lineageTag: 8978d9a6-03b4-57d3-986f-90df8cd5f94a
+
 	column node_id
 		dataType: string
 		lineageTag: 10b03af1-9e69-552c-852c-570551ff85a5
@@ -109,6 +143,11 @@ table pbi_node_state
 		sourceColumn: computed_at
 
 		annotation SummarizationSetBy = Automatic
+
+	column Layer = SWITCH ( pbi_node_state[node_type], "component", "1 Vendor components", "node", "2 Shared infrastructure", "service", "3 Business services", "client", "4 Configured client projects", pbi_node_state[node_type] )
+		dataType: string
+		lineageTag: 01ea2020-0e0d-5d50-9958-220d60f296d7
+		summarizeBy: none
 
 	partition pbi_node_state = m
 		mode: directQuery

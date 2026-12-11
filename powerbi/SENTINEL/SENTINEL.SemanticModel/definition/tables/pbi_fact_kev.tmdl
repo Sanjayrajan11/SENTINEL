@@ -21,6 +21,18 @@ table pbi_fact_kev
 		formatString: 0.0
 		lineageTag: 7f9e3e4e-6286-5a0c-b2a0-ebf5d00b2caa
 
+	measure 'KEV CVSS Unknown' = CALCULATE ( COUNTROWS ( pbi_fact_kev ), ISBLANK ( pbi_fact_kev[cvss_score] ) ) + 0
+		formatString: 0
+		lineageTag: 53db9807-bf44-5911-87fa-ef30f632703b
+
+	measure 'CVSS Avg' = AVERAGE ( pbi_fact_kev[cvss_score] )
+		formatString: 0.0
+		lineageTag: cfd6e37a-bcdd-5d4f-b099-5db7066d8cd9
+
+	measure 'EPSS Pctl Avg' = AVERAGE ( pbi_fact_kev[epss_percentile] )
+		formatString: 0.000
+		lineageTag: 4e9d4b4f-bdf4-5654-8ed3-16b9870f764d
+
 	column service_id
 		dataType: string
 		lineageTag: 034b743c-e506-552f-a3b9-1fb4e5ae2519
@@ -191,6 +203,16 @@ table pbi_fact_kev
 		sourceColumn: score_status
 
 		annotation SummarizationSetBy = Automatic
+
+	column 'EPSS Band' = IF ( ISBLANK ( pbi_fact_kev[epss_percentile] ), "4 Unknown", IF ( pbi_fact_kev[epss_percentile] >= 0.9, "1 Top 10% (>= 0.90)", IF ( pbi_fact_kev[epss_percentile] >= 0.5, "2 0.50 - 0.90", "3 Below 0.50" ) ) )
+		dataType: string
+		lineageTag: 8e1f2585-c6aa-527f-951d-f2a9517d0bcc
+		summarizeBy: none
+
+	column 'CVSS Band' = IF ( ISBLANK ( pbi_fact_kev[cvss_severity] ), "Unknown", UPPER ( pbi_fact_kev[cvss_severity] ) )
+		dataType: string
+		lineageTag: e5814a72-2f42-5838-a824-61923b41c144
+		summarizeBy: none
 
 	partition pbi_fact_kev = m
 		mode: directQuery

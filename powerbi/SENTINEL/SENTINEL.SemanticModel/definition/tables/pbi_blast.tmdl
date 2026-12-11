@@ -1,6 +1,16 @@
 table pbi_blast
 	lineageTag: 960ead0f-06a8-5ecf-93bf-18282b32ca9f
 
+	measure 'Clients Exposed' = COUNTROWS ( pbi_blast ) + 0
+		formatString: 0
+		lineageTag: c3a8d31c-6bb3-592d-b021-7dbd600c53bc
+
+	measure 'Client Badge' = SWITCH ( SELECTEDVALUE ( pbi_blast[state] ), "HEALTHY", UNICHAR ( 128994 ) & " HEALTHY", "NO_REPORTED_ISSUE", UNICHAR ( 128994 ) & " NO REPORTED ISSUE", "AT_RISK", UNICHAR ( 128992 ) & " AT RISK", "DEGRADED", UNICHAR ( 128992 ) & " DEGRADED", "CRITICAL", UNICHAR ( 128308 ) & " CRITICAL", "OK", UNICHAR ( 128994 ) & " OK", "ok", UNICHAR ( 128994 ) & " OK", "STALE", UNICHAR ( 128992 ) & " STALE", "FAILED", UNICHAR ( 128308 ) & " FAILED", "UNKNOWN", UNICHAR ( 9898 ) & " UNKNOWN", SELECTEDVALUE ( pbi_blast[state] ) )
+		lineageTag: d7aa5cb7-2ab6-5485-a8de-717a9676c184
+
+	measure 'Client Impact Message' = IF ( COUNTROWS ( pbi_blast ) = 0, "No configured (hypothetical) client projects are currently identified as impacted.", COUNTROWS ( pbi_blast ) & " configured (hypothetical) client project(s) identified as impacted: " & CONCATENATEX ( pbi_blast, pbi_blast[client_name], ", " ) )
+		lineageTag: 3663bc9e-b579-5065-aac0-1027040bafbe
+
 	column client_id
 		dataType: string
 		lineageTag: 0ab39fd4-f5b5-51b8-be27-c384ad8d66f7

@@ -43,3 +43,13 @@ Original SVG illustrations generated in code (`src/svg_assets.py`, no third-part
   switch with the live state (static images chosen by DAX), and the genuine interactive 3D views live in the Streamlit app.
 - Slicers: dimension slicers exclude the DirectQuery "(Blank)" member; slicer and slider text is white on dark.
 - After pulling this change: run `engine.py --load-config` (regenerates the monochrome SVG assets), rebuild the PBIP, open it once and do not save over Project 1 files.
+
+## Redesigned layout (UI/UX correction)
+Every page: heading + subtitle (top left), navigation bar of 7 buttons (current page filled white), content on a 12 px grid, no scrolling.
+1 Command: 7 KPI cards, severity donut, vendor ranking, service severity, client table, action table.
+2 Vendors: vendor dropdown, 7/30/90-day window slicer, trend, frequency, MTTR, severity, history quality (comparison charts ignore the vendor slicer).
+3 Twin: layered scatter (components > shared > services > clients), depth chart, state donut, path/root-cause table.
+4 Cyber: KPI strip, CVSS donut, EPSS vs CVSS scatter (unknown values not plotted), service exposure, ransomware, review table.
+5 Decision: three readable what-if sliders + service list, cost of waiting / best mitigation / saving / break-even, side-by-side cost charts, recommendation and written reasoning.
+6 SLA: credit, coverage, vendor comparison, claim timeline, eligibility, review table. 7 Reliability: freshness matrix, run counts, duration, error breakdown.
+Rebuild: `python powerbi\build_pbip.py`, open `SENTINEL.pbip`, re-enter the DirectQuery credential if asked. Not tested in Desktop yet.

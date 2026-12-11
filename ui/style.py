@@ -39,6 +39,11 @@ hr {{border-color:{BORDER};}}
 .s-banner {{background:{CARD}; border:1px solid {BORDER}; border-left:3px solid {WHITE}; padding:9px 14px; border-radius:8px; color:{WHITE};
             font-size:.85rem; margin-bottom:12px;}}
 .s-warn {{border-left-color:{AMBER};}}
+.s-pill {{display:inline-flex; align-items:center; gap:8px; padding:3px 12px; border-radius:999px; font-size:.74rem; font-weight:700; letter-spacing:.08em; border:1px solid currentColor;}}
+.s-dot {{width:9px; height:9px; border-radius:50%; background:currentColor; display:inline-block;}}
+.s-pill.live .s-dot {{animation:s-pulse 2s ease-out infinite;}}
+@keyframes s-pulse {{0% {{box-shadow:0 0 0 0 rgba(34,197,94,.55);}} 70% {{box-shadow:0 0 0 8px rgba(34,197,94,0);}} 100% {{box-shadow:0 0 0 0 rgba(34,197,94,0);}}}}
+@media (prefers-reduced-motion: reduce) {{.s-pill.live .s-dot {{animation:none;}}}}
 .s-live {{display:flex; flex-wrap:wrap; gap:6px 14px; color:{SILVER}; font-size:.78rem; margin:.2rem 0 .8rem 0;}}
 .s-live b {{color:{WHITE}; font-weight:600;}}
 [data-testid="stMetricValue"] {{color:{WHITE};}} [data-testid="stMetricLabel"] {{color:{SILVER};}}
@@ -58,11 +63,38 @@ button[role="tab"] {{color:{SILVER};}} button[role="tab"][aria-selected="true"] 
 }}
 div[data-testid="stAlert"]{{background:#1C1C1C !important;border:1px solid #333333;border-radius:10px;color:#FFFFFF}}
 div[data-testid="stAlert"] *{{color:#FFFFFF}}
+span[data-baseweb="tag"], [data-tag]{{background:#333333 !important;color:#FFFFFF !important;border:1px solid #4D4D4D}}
+span[data-baseweb="tag"] *, [data-tag] *{{color:#FFFFFF !important}}
 </style>"""
 
 
 def setup():
     st.markdown(CSS, unsafe_allow_html=True)
+
+
+LIVE_COLOR = {"LIVE": GREEN, "DEGRADED": AMBER, "STALE": AMBER, "OFFLINE": RED, "UNKNOWN": SILVER}
+
+
+def live_state(age_min, refresh_min, n_bad=0, refresh_error=None):
+    """Genuine status from data: UNKNOWN (no timestamp) / OFFLINE (> 3 h old) / STALE (older than two refresh windows or last refresh failed) /
+    DEGRADED (some source not OK) / LIVE. Never decorative: a stale snapshot can never be LIVE."""
+    if age_min is None:
+        return "UNKNOWN"
+    window = refresh_min or 45
+    if age_min > 180:
+        return "OFFLINE"
+    if refresh_error or age_min > 2 * window:
+        return "STALE"
+    if n_bad:
+        return "DEGRADED"
+    return "LIVE"
+
+
+def live_pill(state, detail=""):
+    c = LIVE_COLOR.get(state, SILVER)
+    cls = " live" if state == "LIVE" else ""
+    return (f'<span class="s-pill{cls}" style="color:{c}" role="status" aria-label="Data status {state}"><span class="s-dot"></span>{state}</span>'
+            + (f' <span class="s-tag">{html.escape(detail)}</span>' if detail else ""))
 
 
 def chip(state):

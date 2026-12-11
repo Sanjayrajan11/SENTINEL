@@ -41,3 +41,7 @@ relationship afa9bd06-536a-5648-9359-98f613a5cd22
 relationship d315d95e-2d34-55d1-a0cb-58294f30968a
 	fromColumn: pbi_sla.vendor_id
 	toColumn: pbi_dim_vendor.vendor_id
+
+relationship 74b48de3-2955-5a7e-8484-a3ba5cb74106
+	fromColumn: 'Dependency Edges'.'Node Id'
+	toColumn: pbi_node_state.node_id

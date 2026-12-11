@@ -57,3 +57,88 @@ It is a design difference, not a failed source. The Data Health page now states 
 | Sandbox regression | PASS | 73 tests (was 69), 0 failures |
 | Fresh-clone test, live screenshots, redeploy, push | UNTESTED - owner-run scripts `tests\fresh_clone_test.ps1`, `tests\capture_screenshots.ps1`, `tests\publish_github.ps1` | |
 Screenshots in docs/screenshots are taken from the test FIXTURE (marked on screen), not live data.
+
+## UI/UX correction phase (10 Dec 2026, night) - owner rejected the first redesign
+Backup of the previous working implementation: `D:\sentinel_backup_pre_redesign_20261210` (powerbi, ui, streamlit_app.py, svg_assets.py, docs). Data layer, DAX measures, DirectQuery, ingestion, security untouched; new measures only added (`powerbi/measures_extra.py`).
+| Item | Status | Evidence |
+|---|---|---|
+| Power BI: all 7 pages re-laid out (1280x720, black canvas, charcoal cards, header + 7-button navigation bar, KPI strips, donut/bar/column/line/scatter charts, compact tables) | BUILT, static tests PASS (9 PBIP tests incl. in-canvas / no-overlap check, no decorative images in tables, 7 nav buttons, no navy hex); **Desktop rendering UNTESTED** - owner must open the rebuilt PBIP and report what looks wrong | I cannot drive Power BI Desktop's authoring UI reliably; the report is generated as PBIR from `powerbi/build_pbip.py` |
+| Page 3 layered dependency view | BUILT (scatter: 4 columns = layers, nodes coloured by state, click filters the details table). Power BI has no native edge lines or 3D, so affected paths are listed in the table below; the true 3D is in Streamlit | UNTESTED in Desktop |
+| Status colours in tables | status glyph badges (green/amber/red/grey circles) in measures; chart colours by state via data-point rules | UNTESTED in Desktop |
+| Incident 7/30/90 day window, SLA unknown shown separately, KEV unknown CVSS counted not plotted | BUILT (DAX), UNTESTED in Desktop | |
+| Streamlit 3D redesign | PASS (sandbox render, 1500-1920 px): four translucent layer planes with labels, structured barycentre ordering, symbols per node type, amber failing path, focus path, client SLA stems, "Replay propagation" animation, rotate/zoom/reset/fullscreen via Plotly toolbar, camera presets, radial architecture tab, 2D map preserved | docs/screenshots/desktop_today.png, desktop_blast-radius.png |
+| Shareable what-if link `?scenario=cf_cdn` | PASS (used for the screenshots) | |
+| Multiselect chips unreadable (white on white) | FIXED | screenshot |
+| Sandbox regression | PASS 74 tests | |
+
+## Power BI Desktop acceptance round (10 Dec 2026, 22:30-22:45 IST) - real Desktop inspection
+Method: generated PBIP (`python powerbi\build_pbip.py`) opened in the real Power BI Desktop, every page viewed at actual size after the DirectQuery visuals loaded, navigation/slicers/simulator exercised by hand. The report is rebuilt from the generator each time, so none of these fixes is a manual Desktop edit. Real Desktop screenshots were viewed during the session but are NOT stored in the repo (capture them with `tests\capture_screenshots.ps1` or Win+Shift+S).
+
+### Defect register (found in Desktop -> corrected in generator)
+| # | Page | Defect | Severity | Root cause | Correction | Re-verified in Desktop |
+|---|---|---|---|---|---|---|
+| 1 | All | 7 nav buttons drawn as empty outlines | High | actionButton `text/fill/outline` need a `default` state selector plus a selector-less `show` entry | selector + show entries; labels Overview / Vendors / Digital Twin / Cyber Risk / Decisions / SLA Recovery / Data Health, active page highlighted | PASS (Ctrl+click Vendors opened page 2) |
+| 2 | All | no live-data context | High | none existed | global status strip from `pbi_kpi` measures: LIVE/DEGRADED/STALE/OFFLINE/UNKNOWN computed from data age and source health, last ingestion, engine run, query time, intervals, next expected ingest | PASS (showed LIVE, 5-15 min ago) |
+| 3 | 2 | white placeholder card + blank frequency chart | High | `Incidents in Window` measure referenced a measure inside a table filter (error: PLACEHOLDER in True/False filter) | cutoff held in a VAR | PASS (142 = sum of vendor bars) |
+| 4 | 2 | window filter showed "All"; (Blank) vendor | Med | multi-select, blank DirectQuery member | single-select default 30, not-null filter | PASS |
+| 5 | 1 | empty client table, misleading service bar (state rank) | High | no empty state; rank not a count | status message card, service status table with badges, vendors sorted descending, no totals | PASS |
+| 6 | 3 | layer 1/4 nodes clipped; depth chart showed disruption depth 0 for all | High | auto axis range; wrong measure | axis 0.5-4.5 / 0-15, "Modelled nodes per layer" via calculated `Layer` column, disruption-status card | PASS |
+| 7 | 4 | severity not coloured, raw headers | Med | no point colours; raw names | `CVSS Band` column coloured critical red / high orange / medium amber / low grey; readable headers; sort by impact score | PASS |
+| 8 | 5 | slider value boxes blank, service not defaulted, reasoning unreadable, plain-INR text | High | what-if slicers without selection | dropdown slicers with persisted defaults (250000 / 0.8 / 3), single default service `payments`, current-value cards, wrapped reasoning table, Indian grouping | PASS (outage 0.5 h gave cost 1,00,000 vs best option 77,500, label "Fallback beats waiting") |
+| 9 | 6 | (Blank) vendor/deadline/eligibility, ₹0 unexplained | Med | blank members | blank excluded, `Unknown / insufficient data` label, "Unknown, not zero (12/16 rows)" card | PASS |
+| 10 | 7 | no empty state for errors, raw headers, truncated engine time | Med | - | "No current source errors reported." card, readable headers, shorter engine-run format | PASS |
+| 11 | All | black bars, 1280x720 | Low | canvas not 16:9 | 1328x747 canvas | PASS |
+| 12 | 2/6/others | History coverage shows 2,774.00; eligibility legend truncated | Low | column formats | - | OPEN (cosmetic) |
+
+### Live refresh evidence (Desktop, auto page refresh PT1M, no Refresh click)
+22:35:40 -> 22:41:15 -> 22:43:39 query time advanced by itself; last ingestion advanced 22:28 -> 22:43 after the scheduled task ran. Upstream status pages may not change between runs, so only the timestamps (not the incident counts) are claimed as proof. Desktop monitoring needs the local PostgreSQL, scheduler and credentials running; Streamlit Cloud uses its own fetch cycle.
+
+### Not verified / open
+Streamlit redeploy and mobile check of this build, fresh-clone test, GitHub push of this batch, stored Desktop screenshots: UNTESTED (owner steps). No 100-point score is claimed.
+
+## Final correction round (11 Dec 2026, 11:33-12:05 IST)
+
+Verified in the real Power BI Desktop build (opened from `powerbi/SENTINEL/SENTINEL.pbip`, all 7 pages navigated and inspected after the final rebuild unless noted).
+
+| # | Defect found in Desktop | Fix | Re-verified |
+|---|---|---|---|
+| 1 | Header textbox scrollbars / clipped subtitle | Single two-paragraph header textbox | Yes, all pages |
+| 2 | Live strip not dynamic | 8 data-driven tiles (status, last ingestion IST, freshness, engine time, query time, sources healthy, intervals, next ingestion); status derived from data age, not hardcoded | Yes, advanced live |
+| 3 | Duplicate / truncated KPIs | De-duplicated, renamed | Yes |
+| 4 | Decisions reasoning showed non-lakh "₹ 200,000" | Manual lakh grouping in DAX (FORMAT en-IN does not group) | Yes: "₹ 2,00,000/h" |
+| 5 | Reasoning named the wrong best option (Queue orders) and break-even card 0.30 vs table 0.72 | Best option/break-even now selected by TOPN over option names | Yes: Fail over payments, 0.72 h |
+| 6 | SLA "Not eligible" bar green | Neutral grey | Yes |
+| 7 | No dependency edges in Power BI | Config-derived 'Dependency Edges' table (not live data; labelled) | Yes |
+
+Independent arithmetic check (payments, 2.5L/h, 0.8, 3 h): wait = 2,00,000 x 3 = 6,00,000; best option 1,90,000; saving 4,10,000. Matches card, chart and reasoning.
+
+Live evidence: unattended ingestion at 11:43 and 11:58 (freshness reset to 0 min, open vendor incidents 3 to 2, next ingestion 12:13); dashboard query time advanced without clicking Refresh; 16/16 sources, 46 runs in 24 h (1 historical partial). Engine and ingestion run only while the laptop is awake with local PostgreSQL and Task Scheduler (overnight gap visible).
+
+Tests: 75 passed (sandbox PostgreSQL 16).
+
+Known limitations: Cyber scatter points overlap (EPSS clusters near 1.0, markers not severity-coloured); no native Power BI graph/3D (3D is in Streamlit); history-quality column truncated at the table edge; not yet done in this round: Streamlit re-verification, push, redeploy, fresh-clone test (owner-run scripts).
+
+## Release acceptance round (11 Dec 2026, 12:14-12:45 IST) - defect register
+
+Every "Verified" entry was checked in the real Power BI Desktop build opened from `powerbi/SENTINEL/SENTINEL.pbip` after the final rebuild.
+
+| # | Issue | Correction | Evidence | Status |
+|---|---|---|---|---|
+| 1 | Wide side margins, content narrower than canvas | Content now spans the 1366-wide canvas (16 px margins), strip, nav and body rescaled | Desktop, all pages | Verified |
+| 2 | Redundant empty impacted-client table | Removed; one message card names impacted configured (hypothetical) clients or says none | Overview | Verified |
+| 3 | Vendors: duplicate "Vendor" card; MTTR KPI took MAX of vendor medians (misleading for "All") | MTTR card shows a value only for one selected vendor ("Select one vendor" otherwise); history table widened | Vendors | Verified |
+| 4 | Digital Twin: scattered dots and overlapping labels | Four layer cards (tables with state badges), click-to-filter; dependency tables bound to the real configured edges; selecting Payments filtered both path tables to Payments; other layers stay visible | Digital Twin | Verified. Native Power BI cannot draw edge lines; 3D and 2D graph remain in Streamlit |
+| 5 | Cyber scatter overplotting | Replaced by a risk matrix (CVSS band x EPSS percentile band), real data only, EPSS described as a percentile rank not a probability | Cyber Risk | Verified |
+| 6 | Decisions listed only 3 services | Slicer lists all six configured services; AI Assist shows "Not configured", Auth shows "No approved option" (its only option is flagged unsafe), Payments shows full comparison | Decisions (3 services checked) | Verified |
+| 7 | Chart listed other services' options; option rank was global | Wait-cost series blank when no option for the selected service; rank computed per service | Decisions | Verified |
+| 8 | Blank KPIs | "Not configured" / "No approved option" / "N/A" text measures, lakh formatting | Decisions | Verified |
+| 9 | SLA: "Estimated credit INR 0" implied a result | Card reads "INR 0 on 4 evaluated rows"; coverage card "25% evaluated (4 of 16 rows)"; unknown stays unknown | SLA | Verified |
+| 10 | Data Health truncated headers; overnight gap connected by a line | Shorter headers, whole-number minutes; duration per run as separate bars so the gap stays visible | Data Health | Verified |
+| 11 | Streamlit had no real status indicator | `live_state()` derives LIVE / DEGRADED / STALE / OFFLINE / UNKNOWN from data age, source health and refresh errors; only LIVE pulses (CSS, respects reduced motion) | Unit test; not yet viewed in the deployed app | Code tested, deployment UNVERIFIED |
+| 12 | Power BI animation | Not supported for a pulsing indicator; status tile is data-driven without animation | - | Documented limitation |
+
+Live evidence this round: unattended ingestions at 12:13 and 12:28 (freshness reset, next-ingestion tile advanced to 12:43), engine at 12:18 and 12:33, query time advanced with no manual refresh. No upstream record change was fabricated.
+
+Regression: 76 tests passed (sandbox PostgreSQL 16). Secrets audit over 370 tracked/untracked non-ignored files: no matches; `config/sentinel.cred` is git-ignored.
+
+Open blockers (owner-run, cannot be done from this session): `tests\publish_github.ps1`, verifying local HEAD equals origin/main, Streamlit Cloud redeploy check (desktop, mobile, 3D twin, pulse), `tests\fresh_clone_test.ps1`, `tests\capture_screenshots.ps1` for stored full-page screenshots. Still untested: all 7 pages were inspected live in Desktop, but I did not click through every slicer combination or fit-to-page view.

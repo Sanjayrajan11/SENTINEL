@@ -44,7 +44,7 @@ table pbi_kpi
 		lineageTag: b2047fac-8aef-5f35-998f-6d679ddaa1ad
 
 	measure 'Last Engine Run' = MAX ( pbi_kpi[last_engine_at] )
-		formatString: dd mmm yyyy hh:nn
+		formatString: dd mmm hh:nn
 		lineageTag: de915f0d-84a4-5dfa-8cb6-32043216cf9f
 
 	measure 'Queried At' = MAX ( pbi_kpi[queried_at] )
@@ -78,6 +78,63 @@ table pbi_kpi
 	measure 'Page Image data_reliability' = LOOKUPVALUE ( pbi_assets[data_uri], pbi_assets[asset_key], "page_data_reliability" )
 		dataCategory: ImageUrl
 		lineageTag: 1d809069-2762-5c50-a78c-69d391d6511a
+
+	measure 'Engine Age Min' = DATEDIFF ( MAX ( pbi_kpi[last_engine_at] ), MAX ( pbi_kpi[queried_at] ), MINUTE )
+		formatString: 0
+		lineageTag: b7570a1c-8d6a-5109-8a3f-a2b793e5ad1e
+
+	measure 'Next Ingest At' = MAX ( pbi_kpi[last_ingest_at] ) + 15 / 1440
+		formatString: hh:nn
+		lineageTag: 6aa9547e-2efd-51ee-95e2-71cb02589aaa
+
+	measure 'Tile Status' = ```
+			VAR st = [Live Status]
+			RETURN SWITCH ( st, "LIVE", UNICHAR ( 128994 ), "DEGRADED", UNICHAR ( 128992 ), "STALE", UNICHAR ( 128992 ), "OFFLINE", UNICHAR ( 128308 ), UNICHAR ( 9898 ) ) & " " & st
+			```
+		lineageTag: 4ff99c8e-bba4-531f-8d08-ec72c94882a0
+
+	measure 'Tile Last Ingest' = FORMAT ( [Last Ingest], "dd mmm hh:nn" )
+		lineageTag: eb44a605-89d9-5374-99cf-e358aae1319f
+
+	measure 'Tile Data Age' = IF ( ISBLANK ( [Data Age Min] ), "unknown", [Data Age Min] & " min old" )
+		lineageTag: a93324a8-0b7b-5cec-a544-50f09ea0a852
+
+	measure 'Tile Engine' = FORMAT ( [Last Engine Run], "dd mmm hh:nn" )
+		lineageTag: a17df950-a0a3-5c6f-8d66-f3144608f6e6
+
+	measure 'Tile Queried' = FORMAT ( [Queried At], "hh:nn:ss" )
+		lineageTag: 73f8194b-40f6-5cd3-9805-db87ddcb1d5b
+
+	measure 'Tile Sources' = [Sources Healthy Label]
+		lineageTag: 7112c335-bee9-50a9-ae9a-0ac8fdf5a478
+
+	measure 'Tile Intervals' = "15 min / 1 min"
+		lineageTag: 348d396c-89a6-589b-b11b-5e9cdb5e4b7b
+
+	measure 'Tile Next Ingest' = IF ( [Next Ingest At] < [Queried At], "overdue (was " & FORMAT ( [Next Ingest At], "hh:nn" ) & ")", FORMAT ( [Next Ingest At], "hh:nn" ) )
+		lineageTag: cd8485e9-5bb2-5f4c-ac8b-a95b45ed2150
+
+	measure 'Sources Not OK' = [Sources Total] - [Sources OK]
+		formatString: 0
+		lineageTag: e2effe07-0732-5866-a5cc-2e1f2399a65f
+
+	measure 'Data Age Min' = DATEDIFF ( MAX ( pbi_kpi[last_ingest_at] ), MAX ( pbi_kpi[queried_at] ), MINUTE )
+		formatString: 0
+		lineageTag: 32f17fec-c1df-5daf-ae4b-028a38d0097e
+
+	measure 'Live Status' = ```
+			VAR age = [Data Age Min]
+			RETURN IF ( ISBLANK ( age ), "UNKNOWN", IF ( age > 180, "OFFLINE", IF ( age > 45 || [Engine Age Min] > 45, "STALE", IF ( [Sources OK] < [Sources Total], "DEGRADED", "LIVE" ) ) ) )
+			```
+		lineageTag: add87a07-1998-591a-855a-678d654faaa2
+
+	measure 'Status Strip' = ```
+			VAR st = [Live Status]
+			VAR dot = SWITCH ( st, "LIVE", UNICHAR ( 128994 ), "DEGRADED", UNICHAR ( 128992 ), "STALE", UNICHAR ( 128992 ), "OFFLINE", UNICHAR ( 128308 ), UNICHAR ( 9898 ) )
+			RETURN dot & " " & st & "  |  Last ingestion " & FORMAT ( [Last Ingest], "dd mmm hh:nn" ) & " IST (" & [Data Age Min] & " min ago)  |  Engine " & FORMAT ( [Last Engine Run], "hh:nn" )
+			    & "  |  Queried " & FORMAT ( [Queried At], "hh:nn:ss" ) & "  |  Sources " & [Sources Healthy Label] & " healthy  |  Ingest every 15 min, page refresh 1 min, next ingest ~" & FORMAT ( [Last Ingest] + 15 / 1440, "hh:nn" )
+			```
+		lineageTag: 3f759af9-db49-51cc-9198-f873fea9e6a6
 
 	column clients_impacted
 		dataType: int64

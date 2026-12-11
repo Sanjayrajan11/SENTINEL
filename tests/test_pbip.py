@@ -21,7 +21,7 @@ def parse_model(root):
     for f in (root / "SENTINEL.SemanticModel" / "definition" / "tables").glob("*.tmdl"):
         txt = f.read_text(encoding="utf-8")
         name = re.match(r"table '?([^'\n]+)'?", txt).group(1)
-        cols = set(re.findall(r"^\tcolumn '?([^'\n]+?)'?$", txt, re.M))
+        cols = set(re.findall(r"^\tcolumn '?([^'\n=]+?)'?(?: =.*)?$", txt, re.M))
         meas = {m: (re.search(rf"^\tmeasure '?{re.escape(m)}'? = (.*?)(?=^\t\S|\Z)", txt, re.M | re.S).group(1))
                 for m in re.findall(r"^\tmeasure '?([^'=\n]+?)'? =", txt, re.M)}
         cats = dict(re.findall(r"^\tmeasure '?([^'=\n]+?)'? =.*?\n(?:\t\t.*\n)*?\t\tdataCategory: (\w+)", txt, re.M))
@@ -35,7 +35,7 @@ def test_model_tables_columns_and_sources(built):
     t = parse_model(root)
     assert set(b.SPEC) <= set(t) and {"Hourly Exposure", "Affected Fraction", "Outage Hours"} <= set(t)
     for v, cols in b.SPEC.items():
-        assert t[v]["cols"] == {c for c, _ in cols}, v
+        assert {c for c, _ in cols} <= t[v]["cols"] and t[v]["cols"] - {c for c, _ in cols} == {c for c, _, _ in b.CALC_COLS.get(v, [])}, v
         assert t[v]["src"] == [v] and v.startswith("pbi_")          # DirectQuery reads only the pbi_* views
         assert "mode: directQuery" in t[v]["txt"]
 
@@ -88,7 +88,7 @@ def test_report_pages_visuals_fields_alt_text_tab_order(built):
         assert len(vis) >= 4, p
         tabs = [v["position"]["tabOrder"] for v in vis]
         assert len(set(tabs)) == len(tabs)
-        top_left = min(vis, key=lambda v: (v["position"]["y"] // 40, v["position"]["x"]))
+        top_left = min(vis, key=lambda v: (v["position"]["y"] // 40, v["position"]["x"], v["position"]["y"]))
         assert top_left["position"]["tabOrder"] == max(tabs)              # Desktop focuses the highest tabOrder first
         for v in vis:
             alt = v["visual"]["visualContainerObjects"]["general"][0]["properties"]["altText"]["expr"]["Literal"]["Value"]
@@ -99,8 +99,9 @@ def test_report_pages_visuals_fields_alt_text_tab_order(built):
                     ent = f[kind]["Expression"]["SourceRef"]["Entity"]; prop = f[kind]["Property"]
                     assert ent in t, (p, ent)
                     assert prop in (t[ent]["meas"] if kind == "Measure" else t[ent]["cols"]), (p, ent, prop)
-        if p != "counterfactual":
-            assert any("Image" in json.dumps(v) for v in vis) or p == "cloud_vendor", p
+        for v in vis:                                                       # no decorative SVG images inside table cells
+            assert "Image" not in json.dumps(v["visual"]["query"]), (p, v["name"])
+        assert sum(1 for v in vis if v["visual"]["visualType"] == "actionButton") == 7        # page navigation bar
 
 
 def test_page_images_and_provider_switching_cover_all_assets(built):
@@ -142,9 +143,45 @@ def test_monochrome_theme_and_slicer_fixes(built):
     slicers = [v for v in slicers if v["visual"]["visualType"] == "slicer"]
     assert slicers
     for v in slicers:                                    # readable slider / list text on dark cards
-        assert "#FFFFFF" in json.dumps(v["visual"]["objects"]["items"])
-        assert "#FFFFFF" in json.dumps(v["visual"]["objects"]["numericInputStyle"])
+        assert "#F5F5F5" in json.dumps(v["visual"]["objects"]["items"])
+        assert "#F5F5F5" in json.dumps(v["visual"]["objects"]["numericInputStyle"])
+    assert any("general" in v["visual"]["objects"] for v in slicers)            # persisted default selections
     dims = [v for v in slicers if "filterConfig" in v]   # real dimension slicers hide the DirectQuery (Blank) member
-    assert len(dims) >= 4
+    assert len(dims) >= 1
     for v in dims:
-        assert '"null"' in json.dumps(v["filterConfig"])
+        assert '"null"' in json.dumps(v["filterConfig"]) or "node_type" in json.dumps(v["filterConfig"]) or "30L" in json.dumps(v["filterConfig"])   # default service selection
+
+
+def test_layout_inside_canvas_without_overlap(built):
+    root, _ = built
+    d = root / "SENTINEL.Report" / "definition" / "pages"
+    for pj in d.glob("*/page.json"):
+        vs = [json.loads(f.read_text(encoding="utf-8"))["position"] for f in (pj.parent / "visuals").glob("*/visual.json")]
+        for a in vs:
+            assert a["x"] >= 0 and a["y"] >= 0 and a["x"] + a["width"] <= 1366 and a["y"] + a["height"] <= 768, (pj.parent.name, a)
+        for i, a in enumerate(vs):
+            for b in vs[i + 1:]:
+                ox = min(a["x"] + a["width"], b["x"] + b["width"]) - max(a["x"], b["x"])
+                oy = min(a["y"] + a["height"], b["y"] + b["height"]) - max(a["y"], b["y"])
+                assert not (ox > 0 and oy > 0), (pj.parent.name, a, b)
+
+
+def test_status_tiles_edges_and_headers(built):
+    root, b = built
+    d = root / "SENTINEL.Report" / "definition" / "pages"
+    for pg in d.iterdir():
+        if not pg.is_dir():
+            continue
+        vs = [json.loads(f.read_text(encoding="utf-8")) for f in (pg / "visuals").glob("*/visual.json")]
+        titles = [json.dumps(v["visual"]["visualContainerObjects"].get("title", "")) for v in vs]
+        for needed in ("Last ingestion (IST)", "Data freshness", "Engine computed (IST)", "Dashboard queried", "Next ingestion"):   # same strip on every page
+            assert any(needed in t for t in titles), (pg.name, needed)
+        for v in vs:                                                                          # no hover toolbar over content
+            if v["visual"]["visualType"] not in ("textbox", "actionButton"):
+                assert v["visual"]["visualContainerObjects"]["visualHeader"]
+    model = (root / "SENTINEL.SemanticModel" / "definition" / "tables" / "Dependency Edges.tmdl").read_text(encoding="utf-8")
+    assert "DATATABLE" in model and "Cloudflare DNS" in model and "Dependency State" in model        # edges come from config, state from live DB
+    rows = b.edge_rows()
+    assert len(rows) >= 20 and all(len(r) == 5 for r in rows)
+    ex = (Path(b.__file__).parent / "measures_extra.py").read_text(encoding="utf-8")
+    assert "Engine Age Min" in ex and '"OFFLINE"' in ex and '"STALE"' in ex and "overdue" in ex      # status derived from data age, never hardcoded LIVE

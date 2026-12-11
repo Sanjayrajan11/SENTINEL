@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "command_center_08",
   "position": {
-    "x": 24,
-    "y": 292,
-    "z": 300,
-    "width": 300,
-    "height": 90,
-    "tabOrder": 300
+    "x": 16,
+    "y": 62,
+    "z": 1900,
+    "width": 159,
+    "height": 52,
+    "tabOrder": 1900
   },
   "visual": {
     "visualType": "card",
@@ -23,11 +23,11 @@
                       "Entity": "pbi_kpi"
                     }
                   },
-                  "Property": "Last Ingest"
+                  "Property": "Tile Status"
                 }
               },
-              "queryRef": "pbi_kpi.Last Ingest",
-              "nativeQueryRef": "Last Ingest"
+              "queryRef": "pbi_kpi.Tile Status",
+              "nativeQueryRef": "Tile Status"
             }
           ]
         }
@@ -56,6 +56,24 @@
                   "Value": "1D"
                 }
               }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F5F5F5'"
+                    }
+                  }
+                }
+              }
             }
           }
         }
@@ -75,7 +93,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Last ingestion'"
+                  "Value": "'Status'"
                 }
               }
             },
@@ -84,9 +102,16 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'"
+                      "Value": "'#B8BDC7'"
                     }
                   }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }
@@ -108,7 +133,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1C1C1C'"
+                      "Value": "'#17191D'"
                     }
                   }
                 }
@@ -139,7 +164,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#333333'"
+                      "Value": "'#30343B'"
                     }
                   }
                 }
@@ -148,7 +173,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "10D"
                 }
               }
             }
@@ -161,7 +186,20 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Time of the last successful ingestion run'"
+                  "Value": "'Live data status: Status'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

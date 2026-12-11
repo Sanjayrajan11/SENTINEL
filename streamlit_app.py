@@ -51,7 +51,8 @@ def next_refresh_at(minutes):
 def base_cfg():
     if "cfg" not in st.session_state:
         st.session_state.cfg = cfgmod.load(ROOT / "config")
-        st.session_state.scenario = []
+        known = {c["id"] for c in st.session_state.cfg["stack"]["components"]}
+        st.session_state.scenario = [c for c in st.query_params.get("scenario", "").split(",") if c in known]   # shareable what-if link: ?scenario=cf_cdn
     return st.session_state.cfg
 
 
@@ -123,6 +124,8 @@ def stale_warning():
 def status_block():
     ok, n, bad = source_summary()
     nxt = next_refresh_at(refresh_min)
+    state = S.live_state(fetched_age_min(), refresh_min, len(bad), refresh_error)
+    st.markdown(S.live_pill(state, f"data {fetched_age_min():.0f} min old"), unsafe_allow_html=True)
     st.markdown(f'<div class="s-live">Last successful refresh <b>{ist(ds.fetched_at)}</b> · Next scheduled <b>{ist(nxt) if nxt else "manual only"}</b> · '
                 f'Sources <b>{ok}/{n} OK</b></div>', unsafe_allow_html=True)
     w = stale_warning()
@@ -237,16 +240,16 @@ def page_today():
         focus = ctl1.selectbox("Focus a node (highlights its upstream and downstream path)", [None] + sorted(names, key=lambda i: names[i]),
                                format_func=lambda i: "none" if i is None else names[i], key="twin_focus")
         cam = ctl2.radio("Camera", list(V3.CAMERAS), horizontal=True, key="twin_cam")
-        t3a, t3b, t2 = st.tabs(["3D digital twin", "3D dependency network", "2D map"])
+        t3a, t3b, t2 = st.tabs(["3D digital twin", "3D radial architecture", "2D map"])
         with t3a:
-            st.plotly_chart(V3.network_figure(snap, graph, V3.layered_positions(snap["nodes"]), focus, cam, 540), width="stretch",
+            st.plotly_chart(V3.network_figure(snap, graph, V3.layered_positions(snap["nodes"], graph), focus, cam, 600), width="stretch",
                             config=PLOT3D, key="twin3d")
             st.caption("Interactive 3D: drag to rotate, scroll or pinch to zoom, hover for details, click a legend item to hide a state. "
-                       "Layers from bottom: vendor components, shared layers, services, clients.")
+                       "Four planes from bottom: vendor components, shared layers, services, clients; symbol = node type. When something is failing, use Replay propagation.")
         with t3b:
-            st.plotly_chart(V3.network_figure(snap, graph, V3.force_positions(snap["nodes"], graph), focus, cam, 540), width="stretch",
+            st.plotly_chart(V3.network_figure(snap, graph, V3.ring_positions(snap["nodes"]), focus, cam, 600, radial=True), width="stretch",
                             config=PLOT3D, key="net3d")
-            st.caption("Force-directed 3D layout of the same dependency graph: tightly coupled nodes sit close together, shared dependencies sit in the centre.")
+            st.caption("The same dependency graph as concentric rings per layer (components outermost, shared layers in the centre). Symbols: circle = vendor component, square = shared layer, diamond = service, cross = client; * = SCENARIO.")
         with t2:
             st.plotly_chart(twin_figure(), width="stretch", config={"displayModeBar": False})
         st.caption("Amber lines = failing paths. Diamonds = SCENARIO. NO REPORTED ISSUE ≠ proven available. Colours are always paired with a text label.")
@@ -304,7 +307,7 @@ def page_blast():
     rows = snap["blast_radius"]
     with st.expander("3D cascade and client impact", expanded=True):
         cam = st.radio("Camera", list(V3.CAMERAS), horizontal=True, key="cas_cam")
-        fig3, any_bad = V3.cascade_figure(snap, graph, V3.layered_positions(snap["nodes"]), rows, cam, 520)
+        fig3, any_bad = V3.cascade_figure(snap, graph, V3.layered_positions(snap["nodes"], graph), rows, cam, 600)
         st.plotly_chart(fig3, width="stretch", config=PLOT3D, key="cas3d")
         st.caption("Amber edges show how a failing or at-risk component propagates up through shared layers and services to client projects; "
                    "stems rise to each client's SLA restore target. " + ("" if any_bad else "Nothing is failing now - use the What-if selector in the sidebar to see a cascade (labelled SCENARIO)."))

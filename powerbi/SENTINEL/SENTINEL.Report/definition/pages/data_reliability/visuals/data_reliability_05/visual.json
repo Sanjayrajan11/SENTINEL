@@ -2,137 +2,42 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "data_reliability_05",
   "position": {
-    "x": 24,
-    "y": 186,
-    "z": 200,
-    "width": 760,
-    "height": 514,
-    "tabOrder": 200
+    "x": 978,
+    "y": 10,
+    "z": 2200,
+    "width": 118,
+    "height": 34,
+    "tabOrder": 2200
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "actionButton",
     "query": {
-      "queryState": {
-        "Values": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_source_health"
-                    }
-                  },
-                  "Property": "source_id"
-                }
-              },
-              "queryRef": "pbi_source_health.source_id",
-              "nativeQueryRef": "source_id"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_source_health"
-                    }
-                  },
-                  "Property": "health"
-                }
-              },
-              "queryRef": "pbi_source_health.health",
-              "nativeQueryRef": "health"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_source_health"
-                    }
-                  },
-                  "Property": "last_success_at"
-                }
-              },
-              "queryRef": "pbi_source_health.last_success_at",
-              "nativeQueryRef": "last_success_at"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_source_health"
-                    }
-                  },
-                  "Property": "minutes_since_success"
-                }
-              },
-              "queryRef": "pbi_source_health.minutes_since_success",
-              "nativeQueryRef": "minutes_since_success"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_source_health"
-                    }
-                  },
-                  "Property": "last_rows"
-                }
-              },
-              "queryRef": "pbi_source_health.last_rows",
-              "nativeQueryRef": "last_rows"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_source_health"
-                    }
-                  },
-                  "Property": "last_error"
-                }
-              },
-              "queryRef": "pbi_source_health.last_error",
-              "nativeQueryRef": "last_error"
-            }
-          ]
-        }
-      }
+      "queryState": {}
     },
     "objects": {
-      "grid": [
+      "icon": [
         {
           "properties": {
-            "imageHeight": {
+            "shapeType": {
               "expr": {
                 "Literal": {
-                  "Value": "36D"
+                  "Value": "'blank'"
                 }
               }
             }
+          },
+          "selector": {
+            "id": "default"
           }
         }
-      ]
-    },
-    "visualContainerObjects": {
-      "title": [
+      ],
+      "text": [
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Source freshness and errors'"
+                  "Value": "'Decisions'"
                 }
               }
             },
@@ -141,16 +46,38 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'"
+                      "Value": "'#F5F5F5'"
                     }
                   }
                 }
               }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
             }
+          },
+          "selector": {
+            "id": "default"
           }
-        }
-      ],
-      "background": [
+        },
         {
           "properties": {
             "show": {
@@ -159,13 +86,19 @@
                   "Value": "true"
                 }
               }
-            },
-            "color": {
+            }
+          }
+        }
+      ],
+      "fill": [
+        {
+          "properties": {
+            "fillColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1C1C1C'"
+                      "Value": "'#202329'"
                     }
                   }
                 }
@@ -178,10 +111,77 @@
                 }
               }
             }
+          },
+          "selector": {
+            "id": "default"
+          }
+        },
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
           }
         }
       ],
-      "border": [
+      "outline": [
+        {
+          "properties": {
+            "lineColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#30343B'"
+                    }
+                  }
+                }
+              }
+            },
+            "weight": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        },
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Go to the Decisions page'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualLink": [
         {
           "properties": {
             "show": {
@@ -191,41 +191,23 @@
                 }
               }
             },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#333333'"
-                    }
-                  }
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'PageNavigation'"
                 }
               }
             },
-            "radius": {
+            "navigationSection": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "general": [
-        {
-          "properties": {
-            "altText": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Per-source health, last success, minutes since success, rows and last error'"
+                  "Value": "'counterfactual'"
                 }
               }
             }
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
+    }
   }
 }

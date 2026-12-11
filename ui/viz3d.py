@@ -11,12 +11,16 @@ LAYER_NAME = {"component": "Vendor components (live)", "node": "Shared layers", 
 LAYER_R = {"component": 3.2, "node": 1.7, "service": 2.4, "client": 3.0}
 HEALTHY_LIKE = {"HEALTHY", "NO_REPORTED_ISSUE"}
 HOT = {"DEGRADED", "CRITICAL", "AT_RISK"}
-CAMERAS = {"Isometric": dict(eye=dict(x=1.55, y=1.55, z=0.95)), "Top": dict(eye=dict(x=0.01, y=0.01, z=2.6)),
-           "Front": dict(eye=dict(x=0.0, y=2.5, z=0.35)), "Side": dict(eye=dict(x=2.5, y=0.0, z=0.35))}
+CAMERAS = {"Isometric": dict(eye=dict(x=0.8, y=-1.9, z=1.0)), "Top": dict(eye=dict(x=0.01, y=-0.01, z=2.7)),
+           "Front": dict(eye=dict(x=0.0, y=-2.6, z=0.25)), "Side": dict(eye=dict(x=2.6, y=0.0, z=0.35))}
 
 
-def layered_positions(nodes):
-    """Deterministic 3D layout: one horizontal ring per layer, layers stacked on the z axis."""
+LAYER_ORDER = ["component", "node", "service", "client"]
+LAYER_GAP = 2.6
+
+
+def ring_positions(nodes):
+    """One horizontal ring per layer (used by the radial architecture view and as the seed for the force layout)."""
     by = {}
     for n in nodes:
         by.setdefault(n["type"], []).append(n)
@@ -30,11 +34,37 @@ def layered_positions(nodes):
     return pos
 
 
+def layered_positions(nodes, graph=None):
+    """Structured architecture layout: four stacked planes (components > shared layers > services > clients). Inside a plane nodes sit on
+    a line (two staggered rows when crowded). With a graph, each upper layer is ordered by the mean x of what it depends on, which keeps
+    dependency lines short and uncrossed. Deterministic; z = layer."""
+    by = {t: sorted([n for n in nodes if n["type"] == t], key=lambda n: n["name"]) for t in LAYER_ORDER}
+    pos, xs = {}, {}
+    for t in LAYER_ORDER:
+        ns = by[t]
+        if graph is not None and t != "component":
+            def bary(n):
+                deps = [xs[d] for d in getattr(graph.nodes.get(n["id"]), "deps", []) if d in xs]
+                return (sum(deps) / len(deps)) if deps else 0.0
+            ns = sorted(ns, key=lambda n: (bary(n), n["name"]))
+        k = len(ns)
+        spacing = 1.0 if t == "component" else 2.2 if t == "node" else 2.0 if t == "service" else 3.0
+        for i, n in enumerate(ns):
+            x = (i - (k - 1) / 2) * spacing
+            y = 0.0 if k <= 6 else (0.8 if i % 2 else -0.8)
+            pos[n["id"]] = np.array([x, y, LAYER_Z[t] * LAYER_GAP])
+            xs[n["id"]] = x
+    for n in nodes:                                    # any unexpected node type goes on its own height
+        if n["id"] not in pos:
+            pos[n["id"]] = np.array([0.0, 0.0, 1.5 * LAYER_GAP])
+    return pos
+
+
 def force_positions(nodes, graph, iters=160, seed=7):
     """3D force-directed (Fruchterman-Reingold) layout of the dependency network, seeded from the layered layout so it is stable."""
     ids = [n["id"] for n in nodes]
     idx = {i: k for k, i in enumerate(ids)}
-    base = layered_positions(nodes)
+    base = ring_positions(nodes)
     rng = np.random.default_rng(seed)
     P = np.array([base[i] + rng.normal(0, 0.25, 3) for i in ids])
     edges = [(idx[d], idx[n.id]) for n in graph.nodes.values() for d in n.deps if d in idx and n.id in idx]
@@ -92,55 +122,102 @@ def _edge_trace(segs, color, width, name, opacity=1.0, show=False):
 
 def _scene(camera, height, zlabels=None):
     ax = dict(visible=False, showbackground=False)
-    return dict(xaxis=ax, yaxis=ax, zaxis=ax, bgcolor=S.CARD, aspectmode="data", camera=CAMERAS.get(camera, CAMERAS["Isometric"]))
+    return dict(xaxis=ax, yaxis=ax, zaxis=ax, bgcolor=S.CARD, aspectmode="manual", aspectratio=dict(x=2.3, y=0.9, z=1.1), camera=CAMERAS.get(camera, CAMERAS["Isometric"]))
 
 
-def network_figure(snap, graph, pos, focus=None, camera="Isometric", height=560, title=None):
-    """Nodes coloured by observed/scenario state (text label as well as colour), edges amber along failing paths, white along the focus path."""
+SYMBOL = {"component": "circle", "node": "square", "service": "diamond", "client": "cross"}
+SIZE = {"component": 7, "node": 8, "service": 10, "client": 11}
+
+
+def _planes(pos, nodes, radial=False):
+    """Translucent layer planes with a left-hand layer label - the visual skeleton of the architecture."""
+    traces = []
+    if not nodes:
+        return traces
+    xs = [p[0] for p in pos.values()]; ys = [p[1] for p in pos.values()]
+    x0, x1 = min(xs) - 1.2, max(xs) + 1.2
+    y0, y1 = min(ys) - 1.3, max(ys) + 1.3
+    for t in LAYER_ORDER:
+        if not any(n["type"] == t for n in nodes):
+            continue
+        z = next(pos[n["id"]][2] for n in nodes if n["type"] == t)
+        if radial:
+            r = LAYER_R[t]; th = np.linspace(0, 2 * math.pi, 90)
+            traces.append(go.Scatter3d(x=r * np.cos(th), y=r * np.sin(th), z=[z] * 90, mode="lines", line=dict(color="#3A3A3A", width=3), hoverinfo="skip", showlegend=False))
+            lx, ly = -r - 0.2, 0
+        else:
+            traces.append(go.Mesh3d(x=[x0, x1, x1, x0], y=[y0, y0, y1, y1], z=[z] * 4, i=[0, 0], j=[1, 2], k=[2, 3], color="#FFFFFF", opacity=0.045,
+                                    hoverinfo="skip", showlegend=False, flatshading=True))
+            traces.append(go.Scatter3d(x=[x0, x1, x1, x0, x0], y=[y0, y0, y1, y1, y0], z=[z] * 5, mode="lines", line=dict(color="#3A3A3A", width=2),
+                                       hoverinfo="skip", showlegend=False))
+            lx, ly = x0, y0
+        traces.append(go.Scatter3d(x=[lx], y=[ly], z=[z], mode="text", text=[LAYER_NAME[t].upper()], textposition="middle left",
+                                   textfont=dict(size=10, color=S.SILVER), hoverinfo="skip", showlegend=False))
+    return traces
+
+
+def network_figure(snap, graph, pos, focus=None, camera="Isometric", height=560, title=None, radial=False, animate=True):
+    """Nodes coloured by observed/scenario state (text label as well as colour); symbol = node type; edges amber along failing paths,
+    white along the focus path. With failing paths an animation button replays how the disruption propagates layer by layer."""
     nodes = snap["nodes"]
     by_id = {n["id"]: n for n in nodes}
+    layer_of = {n["id"]: LAYER_ORDER.index(n["type"]) if n["type"] in LAYER_ORDER else 1 for n in nodes}
     rel = related(graph, focus)
     fig = go.Figure()
+    for t in _planes(pos, nodes, radial):
+        fig.add_trace(t)
     normal, hot, foc = [], [], []
     for n in graph.nodes.values():
         for d in n.deps:
             if d in pos and n.id in pos:
-                seg = (pos[d], pos[n.id])
+                seg = (pos[d], pos[n.id], layer_of.get(n.id, 1))
                 if rel and d in rel and n.id in rel:
                     foc.append(seg)
-                elif by_id[d]["state"] in HOT or by_id[d]["state"] == "CRITICAL":
+                elif by_id[d]["state"] in HOT:
                     hot.append(seg)
                 else:
                     normal.append(seg)
-    dim = 0.18 if rel else 0.55
-    fig.add_trace(_edge_trace(normal, "#6B6B6B", 2, "dependency", dim))
+    dim = 0.16 if rel else 0.5
+    fig.add_trace(_edge_trace([s[:2] for s in normal], "#7A7A7A", 2, "dependency", dim))
+    hot_idx = None
     if hot:
-        fig.add_trace(_edge_trace(hot, S.AMBER, 5, "failing path", 1.0, True))
+        hot_idx = len(fig.data)
+        fig.add_trace(_edge_trace([s[:2] for s in hot], S.AMBER, 6, "failing path", 1.0, True))
     if foc:
-        fig.add_trace(_edge_trace(foc, S.WHITE, 4, "selected path", 1.0, True))
+        fig.add_trace(_edge_trace([s[:2] for s in foc], S.WHITE, 5, "selected path", 1.0, True))
     for state, color in S.STATE_COLOR.items():
         ns = [n for n in nodes if n["state"] == state and n["id"] in pos]
         if not ns:
             continue
-        size = [11 if n["type"] == "component" else 13 if n["type"] == "node" else 16 for n in ns]
         faded = [bool(rel) and n["id"] not in rel for n in ns]
+        scen = [n["classification"] == "scenario" for n in ns]
         fig.add_trace(go.Scatter3d(
             x=[pos[n["id"]][0] for n in ns], y=[pos[n["id"]][1] for n in ns], z=[pos[n["id"]][2] for n in ns],
             mode="markers+text", name=S.STATE_LABEL.get(state, state),
-            marker=dict(size=size, color=[_rgba(color, 0.18 if f else 1.0) for f in faded],
-                        symbol=["diamond" if n["classification"] == "scenario" else "circle" for n in ns],
+            marker=dict(size=[SIZE.get(n["type"], 8) + (3 if sc else 0) for n, sc in zip(ns, scen)], color=[_rgba(color, 0.2 if f else 1.0) for f in faded],
+                        symbol=[SYMBOL.get(n["type"], "circle") for n in ns],
                         line=dict(color=S.BLACK, width=1)),
-            text=[(n["name"][:22] if n["type"] in ("service", "client") and not f else "") for n, f in zip(ns, faded)],
-            textposition="top center", textfont=dict(size=10, color=S.WHITE),
+            text=[("" if f else n["name"].split(" (")[0][:20] + (" *" if sc else "")) for n, f, sc in zip(ns, faded, scen)],
+            textposition=["top center" if pos[n["id"]][1] >= 0 else "bottom center" for n in ns], textfont=dict(size=9, color=S.WHITE),
             hovertext=[f"<b>{n['name']}</b><br>{LAYER_NAME.get(n['type'], n['type'])}<br>{S.STATE_LABEL.get(n['state'], n['state'])} · "
-                       f"{n['classification']}<br>{n.get('note') or ''}" for n in ns], hoverinfo="text"))
-    for t, label in LAYER_NAME.items():
-        if any(n["type"] == t for n in nodes):
-            fig.add_trace(go.Scatter3d(x=[-LAYER_R[t] - 1.1], y=[0], z=[LAYER_Z[t]], mode="text", text=[label], textfont=dict(size=10, color=S.SILVER),
-                                       hoverinfo="skip", showlegend=False))
+                       f"{n['classification']}{' (SCENARIO)' if sc else ''}<br>dependency depth {n.get('depth', '-')}<br>{n.get('note') or ''}" for n, sc in zip(ns, scen)],
+            hoverinfo="text"))
     fig.update_layout(height=height, margin=dict(l=0, r=0, t=34 if title else 0, b=0), paper_bgcolor=S.CARD, scene=_scene(camera, height),
                       legend=dict(orientation="h", y=-0.02, font=dict(color=S.SILVER, size=11)), font=dict(color=S.WHITE, family="Inter, Segoe UI, sans-serif"),
                       title=dict(text=title or "", font=dict(size=14, color=S.WHITE)), uirevision="keep")
+    if animate and hot_idx is not None:
+        frames = []
+        for k in range(1, 4):            # edges whose target layer <= k : component->shared, ->service, ->client
+            segs = [s[:2] for s in hot if s[2] <= k]
+            xs, ys, zs = [], [], []
+            for a, b in segs:
+                xs += [a[0], b[0], None]; ys += [a[1], b[1], None]; zs += [a[2], b[2], None]
+            frames.append(go.Frame(name=f"L{k}", data=[go.Scatter3d(x=xs, y=ys, z=zs)], traces=[hot_idx]))
+        fig.frames = frames
+        btn = dict(bgcolor="#1C1C1C", bordercolor="#333333", font=dict(color="#FFFFFF"))
+        fig.update_layout(updatemenus=[dict(type="buttons", direction="left", active=-1, x=0.0, y=1.0, xanchor="left", yanchor="top", pad=dict(t=4, l=4), **btn, buttons=[
+            dict(label="Replay propagation", method="animate", args=[["L1", "L2", "L3"], dict(frame=dict(duration=900, redraw=True), transition=dict(duration=0), fromcurrent=False)]),
+            dict(label="Show full path", method="animate", args=[["L3"], dict(frame=dict(duration=0, redraw=True), mode="immediate")])])])
     return fig
 
 

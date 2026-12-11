@@ -13,6 +13,21 @@ table pbi_fact_incident
 		formatString: 0
 		lineageTag: c9e04436-d7cc-53c4-ad80-f3ebdebcf590
 
+	measure 'Incidents in Window' = ```
+			VAR cutoff = TODAY () - [Trend Window Value]
+			RETURN CALCULATE ( COUNTROWS ( pbi_fact_incident ), pbi_fact_incident[start_date_key] >= cutoff ) + 0
+			```
+		formatString: 0
+		lineageTag: 7cdd6a58-10f5-5b41-bc4d-319d1c39ba0c
+
+	measure 'Incidents Trend (Window)' = ```
+			VAR cutoff = TODAY () - [Trend Window Value]
+			VAR d = MAX ( pbi_dim_date[date_key] )
+			RETURN IF ( d >= cutoff && d <= TODAY (), [Incidents] )
+			```
+		formatString: 0
+		lineageTag: 54c59809-2095-59fd-a2b5-41b28a488fa5
+
 	column vendor_id
 		dataType: string
 		lineageTag: 8ea05236-534d-5254-b843-4072de074332

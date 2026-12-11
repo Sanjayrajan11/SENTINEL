@@ -1,6 +1,23 @@
 table pbi_source_health
 	lineageTag: 21148e05-666c-5fbf-87c0-ba8f2323600f
 
+	measure 'Source Badge' = SWITCH ( SELECTEDVALUE ( pbi_source_health[health] ), "HEALTHY", UNICHAR ( 128994 ) & " HEALTHY", "NO_REPORTED_ISSUE", UNICHAR ( 128994 ) & " NO REPORTED ISSUE", "AT_RISK", UNICHAR ( 128992 ) & " AT RISK", "DEGRADED", UNICHAR ( 128992 ) & " DEGRADED", "CRITICAL", UNICHAR ( 128308 ) & " CRITICAL", "OK", UNICHAR ( 128994 ) & " OK", "ok", UNICHAR ( 128994 ) & " OK", "STALE", UNICHAR ( 128992 ) & " STALE", "FAILED", UNICHAR ( 128308 ) & " FAILED", "UNKNOWN", UNICHAR ( 9898 ) & " UNKNOWN", SELECTEDVALUE ( pbi_source_health[health] ) )
+		lineageTag: aa0c480a-9cfe-5a9b-ab0b-e14d325db955
+
+	measure 'Minutes Since Success' = MAX ( pbi_source_health[minutes_since_success] )
+		formatString: 0
+		lineageTag: fdea9ada-4838-5f66-ac6f-c25310da22ab
+
+	measure 'Sources Listed' = COUNTROWS ( pbi_source_health ) + 0
+		formatString: 0
+		lineageTag: fd4d5080-4a8a-5ed8-b31c-87f9220928db
+
+	measure 'Error Status' = ```
+			VAR n = CALCULATE ( COUNTROWS ( pbi_source_health ), NOT ISBLANK ( pbi_source_health[last_error] ) ) + 0
+			RETURN IF ( n = 0, "No current source errors reported.", n & " source(s) report an error" )
+			```
+		lineageTag: 4e363fa8-56ff-5a81-81b6-f25531dce2bd
+
 	column source_id
 		dataType: string
 		lineageTag: 5887a567-7fb2-5181-9519-b7090d3b36c8

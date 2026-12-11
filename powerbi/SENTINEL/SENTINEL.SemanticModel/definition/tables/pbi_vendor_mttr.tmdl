@@ -13,6 +13,13 @@ table pbi_vendor_mttr
 		formatString: 0
 		lineageTag: d03c811a-2ea8-5a86-9b61-da409c1ba003
 
+	measure 'MTTR Card' = IF ( HASONEVALUE ( pbi_vendor_mttr[vendor_id] ), IF ( ISBLANK ( MAX ( pbi_vendor_mttr[mttr_median_hours] ) ), "n/a (no resolved incidents)", FORMAT ( MAX ( pbi_vendor_mttr[mttr_median_hours] ), "0.00" ) & " h" ), "Select one vendor" )
+		lineageTag: 1ae3efa3-e150-5ac2-9cb9-e2ab65b83c31
+
+	measure 'History Days' = MAX ( pbi_vendor_mttr[history_days] )
+		formatString: 0
+		lineageTag: 9e6974a0-ac77-5e24-be6b-add4ba3df8b7
+
 	column vendor_id
 		dataType: string
 		lineageTag: c8888367-fa2e-5834-aaa6-25cd0c42d9ca

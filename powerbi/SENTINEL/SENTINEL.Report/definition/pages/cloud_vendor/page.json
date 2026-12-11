@@ -3,8 +3,8 @@
   "name": "cloud_vendor",
   "displayName": "Live Cloud and Vendor Intelligence",
   "displayOption": "FitToPage",
-  "height": 720,
-  "width": 1280,
+  "height": 768,
+  "width": 1366,
   "objects": {
     "background": [
       {
@@ -14,7 +14,7 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#000000'"
+                    "Value": "'#08090B'"
                   }
                 }
               }
@@ -38,7 +38,7 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#000000'"
+                    "Value": "'#08090B'"
                   }
                 }
               }
@@ -67,5 +67,22 @@
         }
       }
     ]
-  }
+  },
+  "visualInteractions": [
+    {
+      "source": "cloud_vendor_16",
+      "target": "cloud_vendor_22",
+      "type": "NoFilter"
+    },
+    {
+      "source": "cloud_vendor_16",
+      "target": "cloud_vendor_23",
+      "type": "NoFilter"
+    },
+    {
+      "source": "cloud_vendor_16",
+      "target": "cloud_vendor_25",
+      "type": "NoFilter"
+    }
+  ]
 }

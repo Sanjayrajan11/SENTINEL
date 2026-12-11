@@ -25,5 +25,7 @@ ref table pbi_vendor_mttr
 ref table 'Hourly Exposure'
 ref table 'Affected Fraction'
 ref table 'Outage Hours'
+ref table 'Trend Window'
+ref table 'Dependency Edges'
 
 ref cultureInfo en-US

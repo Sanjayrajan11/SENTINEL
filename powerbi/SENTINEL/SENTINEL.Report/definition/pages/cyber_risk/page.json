@@ -3,8 +3,8 @@
   "name": "cyber_risk",
   "displayName": "Cyber Risk",
   "displayOption": "FitToPage",
-  "height": 720,
-  "width": 1280,
+  "height": 768,
+  "width": 1366,
   "objects": {
     "background": [
       {
@@ -14,7 +14,7 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#000000'"
+                    "Value": "'#08090B'"
                   }
                 }
               }
@@ -38,7 +38,7 @@
               "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'#000000'"
+                    "Value": "'#08090B'"
                   }
                 }
               }

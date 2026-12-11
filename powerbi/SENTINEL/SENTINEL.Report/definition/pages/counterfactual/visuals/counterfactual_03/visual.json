@@ -2,193 +2,42 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "counterfactual_03",
   "position": {
-    "x": 340,
-    "y": 146,
-    "z": 500,
-    "width": 916,
-    "height": 554,
-    "tabOrder": 500
+    "x": 730,
+    "y": 10,
+    "z": 3000,
+    "width": 118,
+    "height": 34,
+    "tabOrder": 3000
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "actionButton",
     "query": {
-      "queryState": {
-        "Values": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_cf_options"
-                    }
-                  },
-                  "Property": "service_id"
-                }
-              },
-              "queryRef": "pbi_cf_options.service_id",
-              "nativeQueryRef": "service_id"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_cf_options"
-                    }
-                  },
-                  "Property": "option_id"
-                }
-              },
-              "queryRef": "pbi_cf_options.option_id",
-              "nativeQueryRef": "option_id"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_cf_options"
-                    }
-                  },
-                  "Property": "name"
-                }
-              },
-              "queryRef": "pbi_cf_options.name",
-              "nativeQueryRef": "name"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_cf_options"
-                    }
-                  },
-                  "Property": "Option Rank"
-                }
-              },
-              "queryRef": "pbi_cf_options.Option Rank",
-              "nativeQueryRef": "Option Rank"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_cf_options"
-                    }
-                  },
-                  "Property": "Option Cost INR"
-                }
-              },
-              "queryRef": "pbi_cf_options.Option Cost INR",
-              "nativeQueryRef": "Option Cost INR"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_cf_options"
-                    }
-                  },
-                  "Property": "Saving vs Wait INR"
-                }
-              },
-              "queryRef": "pbi_cf_options.Saving vs Wait INR",
-              "nativeQueryRef": "Saving vs Wait INR"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_cf_options"
-                    }
-                  },
-                  "Property": "Break-even Hours"
-                }
-              },
-              "queryRef": "pbi_cf_options.Break-even Hours",
-              "nativeQueryRef": "Break-even Hours"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_cf_options"
-                    }
-                  },
-                  "Property": "feasible"
-                }
-              },
-              "queryRef": "pbi_cf_options.feasible",
-              "nativeQueryRef": "feasible"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_cf_options"
-                    }
-                  },
-                  "Property": "safety_ok"
-                }
-              },
-              "queryRef": "pbi_cf_options.safety_ok",
-              "nativeQueryRef": "safety_ok"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_cf_options"
-                    }
-                  },
-                  "Property": "confidence"
-                }
-              },
-              "queryRef": "pbi_cf_options.confidence",
-              "nativeQueryRef": "confidence"
-            }
-          ]
-        }
-      }
+      "queryState": {}
     },
     "objects": {
-      "grid": [
+      "icon": [
         {
           "properties": {
-            "imageHeight": {
+            "shapeType": {
               "expr": {
                 "Literal": {
-                  "Value": "36D"
+                  "Value": "'blank'"
                 }
               }
             }
+          },
+          "selector": {
+            "id": "default"
           }
         }
-      ]
-    },
-    "visualContainerObjects": {
-      "title": [
+      ],
+      "text": [
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Options ranked by estimated cost'"
+                  "Value": "'Digital Twin'"
                 }
               }
             },
@@ -197,16 +46,38 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'"
+                      "Value": "'#F5F5F5'"
                     }
                   }
                 }
               }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
             }
+          },
+          "selector": {
+            "id": "default"
           }
-        }
-      ],
-      "background": [
+        },
         {
           "properties": {
             "show": {
@@ -215,13 +86,19 @@
                   "Value": "true"
                 }
               }
-            },
-            "color": {
+            }
+          }
+        }
+      ],
+      "fill": [
+        {
+          "properties": {
+            "fillColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1C1C1C'"
+                      "Value": "'#202329'"
                     }
                   }
                 }
@@ -234,10 +111,77 @@
                 }
               }
             }
+          },
+          "selector": {
+            "id": "default"
+          }
+        },
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
           }
         }
       ],
-      "border": [
+      "outline": [
+        {
+          "properties": {
+            "lineColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#30343B'"
+                    }
+                  }
+                }
+              }
+            },
+            "weight": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        },
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Go to the Digital Twin page'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualLink": [
         {
           "properties": {
             "show": {
@@ -247,41 +191,23 @@
                 }
               }
             },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#333333'"
-                    }
-                  }
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'PageNavigation'"
                 }
               }
             },
-            "radius": {
+            "navigationSection": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "general": [
-        {
-          "properties": {
-            "altText": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Fallback and partial-continuity options with rank, cost, saving vs wait and break-even hours'"
+                  "Value": "'digital_twin'"
                 }
               }
             }
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
+    }
   }
 }

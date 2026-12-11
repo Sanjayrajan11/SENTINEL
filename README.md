@@ -54,3 +54,9 @@ Source anomalies (e.g. an incident posted after it was resolved) are quarantined
 
 Docs: FORMULAS, HAND_CHECKS, KPI_DICTIONARY, DATA_DICTIONARY, BUSINESS_CASE, AS_IS_TO_BE, COMPETITOR_GAP, SOURCE_REGISTRY.
 NVD notice: this product uses the NVD API but is not endorsed or certified by the NVD.
+
+## Power BI report notes and limitations
+- Seven DirectQuery pages over read-only `pbi_*` views, auto page refresh every minute; the status strip is driven by data age, not hardcoded.
+- Power BI has no native dependency-graph or 3D visual: the Digital Twin page shows four state-coloured layer cards plus the configured dependency paths. The 3D twin and 2D network are in the Streamlit app.
+- Client projects and mitigation options are configured hypotheticals (`config/`); decision figures are scenario estimates and are never executed.
+- Ingestion needs the laptop awake with local PostgreSQL and Task Scheduler; gaps are shown, not interpolated.

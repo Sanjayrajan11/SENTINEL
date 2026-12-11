@@ -45,9 +45,10 @@ table pbi_cf_options
 
 	measure 'Option Rank' = ```
 			VAR me = [Option Cost INR]
-			VAR peers = ADDCOLUMNS ( CALCULATETABLE ( VALUES ( pbi_cf_options[option_id] ), ALLEXCEPT ( pbi_cf_options, pbi_cf_options[service_id] ) ),
+			VAR sid = SELECTEDVALUE ( pbi_cf_options[service_id] )
+			VAR peers = ADDCOLUMNS ( CALCULATETABLE ( VALUES ( pbi_cf_options[option_id] ), ALL ( pbi_cf_options ), pbi_cf_options[service_id] = sid ),
 			    "@cost", VAR o = pbi_cf_options[option_id]
-			             RETURN CALCULATE ( [Option Cost INR], ALLEXCEPT ( pbi_cf_options, pbi_cf_options[service_id] ), pbi_cf_options[option_id] = o ) )
+			             RETURN CALCULATE ( [Option Cost INR], ALL ( pbi_cf_options ), pbi_cf_options[option_id] = o ) )
 			RETURN IF ( ISBLANK ( me ), BLANK (), COUNTROWS ( FILTER ( peers, NOT ISBLANK ( [@cost] ) && [@cost] < me ) ) + 1 )
 			```
 		formatString: 0
@@ -59,6 +60,99 @@ table pbi_cf_options
 			    IF ( ISBLANK ( best ) || best >= [Wait Cost INR], "Waiting is cheapest", "Fallback beats waiting" ) )
 			```
 		lineageTag: f72a1318-68ed-53aa-86d3-d84fdb777952
+
+	measure 'Best Option Cost INR' = IF ( HASONEVALUE ( pbi_dim_node[node_id] ), MINX ( VALUES ( pbi_cf_options[option_id] ), [Option Cost INR] ) )
+		formatString: \₹ #,0
+		lineageTag: 2755cf8c-6a41-58cd-8d55-b972975219fd
+
+	measure 'Best Option Saving INR' = IF ( ISBLANK ( [Best Option Cost INR] ), BLANK (), [Wait Cost INR] - [Best Option Cost INR] )
+		formatString: \₹ #,0
+		lineageTag: 5ceecbe6-df06-562a-8d54-762db975c74f
+
+	measure 'Best Break-even Hours' = IF ( ISBLANK ( [Best Option Cost INR] ), BLANK (), MINX ( TOPN ( 1, VALUES ( pbi_cf_options[name] ), IF ( ISBLANK ( [Option Cost INR] ), 1E+15, [Option Cost INR] ), ASC ), [Break-even Hours] ) )
+		formatString: 0.00
+		lineageTag: 79a28ab7-8f59-52f8-808c-68f75308c648
+
+	measure 'Best Option Name' = IF ( ISBLANK ( [Best Option Cost INR] ), BLANK (), CONCATENATEX ( TOPN ( 1, VALUES ( pbi_cf_options[name] ), IF ( ISBLANK ( [Option Cost INR] ), 1E+15, [Option Cost INR] ), ASC ), pbi_cf_options[name], "" ) )
+		lineageTag: fdde0bc4-acd1-5df2-8f7b-5fa8ab14ebc4
+
+	measure 'Wait Cost Chart' = IF ( ISEMPTY ( pbi_cf_options ), BLANK (), [Wait Cost INR] )
+		formatString: \₹ #,0
+		lineageTag: d6e3c615-e8be-5d6e-aad7-97aa5eda844d
+
+	measure 'Best Cost Card' = ```
+			VAR best = [Best Option Cost INR]
+			VAR n = ROUND ( IF ( ISBLANK ( best ), 0, best ), 0 )
+			RETURN IF ( NOT HASONEVALUE ( pbi_dim_node[node_id] ), "Select a service", IF ( COUNTROWS ( pbi_cf_options ) = 0, "Not configured", IF ( ISBLANK ( best ), "No approved option", "₹ " & IF ( n >= 10000000, INT ( n / 10000000 ) & "," & FORMAT ( INT ( MOD ( n, 10000000 ) / 100000 ), "00" ) & "," & FORMAT ( INT ( MOD ( n, 100000 ) / 1000 ), "00" ) & "," & FORMAT ( MOD ( n, 1000 ), "000" ), IF ( n >= 100000, INT ( n / 100000 ) & "," & FORMAT ( INT ( MOD ( n, 100000 ) / 1000 ), "00" ) & "," & FORMAT ( MOD ( n, 1000 ), "000" ), IF ( n >= 1000, INT ( n / 1000 ) & "," & FORMAT ( MOD ( n, 1000 ), "000" ), n & "" ) ) ) ) ) )
+			```
+		lineageTag: 28887a9d-46ba-5396-9a70-4e0e11a21d8c
+
+	measure 'Saving Card' = ```
+			VAR sv = [Best Option Saving INR]
+			VAR n = ROUND ( IF ( ISBLANK ( sv ), 0, ABS ( sv ) ), 0 )
+			RETURN IF ( NOT HASONEVALUE ( pbi_dim_node[node_id] ), "Select a service", IF ( COUNTROWS ( pbi_cf_options ) = 0, "Not configured", IF ( ISBLANK ( sv ), "N/A", IF ( sv < 0, "- ", "" ) & "₹ " & IF ( n >= 10000000, INT ( n / 10000000 ) & "," & FORMAT ( INT ( MOD ( n, 10000000 ) / 100000 ), "00" ) & "," & FORMAT ( INT ( MOD ( n, 100000 ) / 1000 ), "00" ) & "," & FORMAT ( MOD ( n, 1000 ), "000" ), IF ( n >= 100000, INT ( n / 100000 ) & "," & FORMAT ( INT ( MOD ( n, 100000 ) / 1000 ), "00" ) & "," & FORMAT ( MOD ( n, 1000 ), "000" ), IF ( n >= 1000, INT ( n / 1000 ) & "," & FORMAT ( MOD ( n, 1000 ), "000" ), n & "" ) ) ) ) ) )
+			```
+		lineageTag: 4dc8a1e7-aa50-53e2-adc7-c52545742137
+
+	measure 'Break-even Card' = ```
+			VAR be = [Best Break-even Hours]
+			RETURN IF ( NOT HASONEVALUE ( pbi_dim_node[node_id] ), "Select a service", IF ( ISBLANK ( be ), "N/A", FORMAT ( be, "0.00" ) & " h" ) )
+			```
+		lineageTag: 934c81da-40c2-56bb-a3ba-e258db0ca0f7
+
+	measure 'Wait Cost Card' = ```
+			VAR n = ROUND ( [Wait Cost INR], 0 )
+			RETURN "₹ " & IF ( n >= 10000000, INT ( n / 10000000 ) & "," & FORMAT ( INT ( MOD ( n, 10000000 ) / 100000 ), "00" ) & "," & FORMAT ( INT ( MOD ( n, 100000 ) / 1000 ), "00" ) & "," & FORMAT ( MOD ( n, 1000 ), "000" ), IF ( n >= 100000, INT ( n / 100000 ) & "," & FORMAT ( INT ( MOD ( n, 100000 ) / 1000 ), "00" ) & "," & FORMAT ( MOD ( n, 1000 ), "000" ), IF ( n >= 1000, INT ( n / 1000 ) & "," & FORMAT ( MOD ( n, 1000 ), "000" ), n & "" ) ) )
+			```
+		lineageTag: fa80880b-8c01-5114-af86-c4ce3c0da7e6
+
+	measure 'Decision Label 2' = ```
+			VAR best = [Best Option Cost INR]
+			RETURN IF ( NOT HASONEVALUE ( pbi_dim_node[node_id] ), "Select one service",
+			    IF ( COUNTROWS ( pbi_cf_options ) = 0, "No mitigation model configured for this service",
+			    IF ( ISBLANK ( best ), "No feasible approved alternative configured; waiting is the only modelled option",
+			    IF ( best >= [Wait Cost INR], "Waiting is cheaper than the modelled alternatives", "Fallback beats waiting" ) ) ) )
+			```
+		lineageTag: 7ea9df9f-e01a-567f-8c9d-c2c0be57639a
+
+	measure 'Decision Reason' = ```
+			VAR best = [Best Option Cost INR]
+			VAR w = [Wait Cost INR]
+			VAR n_h = ROUND ( [Hourly Exposure INR], 0 )
+			VAR t_h = "₹ " & IF ( n_h >= 10000000, INT ( n_h / 10000000 ) & "," & FORMAT ( INT ( MOD ( n_h, 10000000 ) / 100000 ), "00" ) & "," & FORMAT ( INT ( MOD ( n_h, 100000 ) / 1000 ), "00" ) & "," & FORMAT ( MOD ( n_h, 1000 ), "000" ),
+			    IF ( n_h >= 100000, INT ( n_h / 100000 ) & "," & FORMAT ( INT ( MOD ( n_h, 100000 ) / 1000 ), "00" ) & "," & FORMAT ( MOD ( n_h, 1000 ), "000" ),
+			    IF ( n_h >= 1000, INT ( n_h / 1000 ) & "," & FORMAT ( MOD ( n_h, 1000 ), "000" ), n_h & "" ) ) )
+			VAR n_w = ROUND ( w, 0 )
+			VAR t_w = "₹ " & IF ( n_w >= 10000000, INT ( n_w / 10000000 ) & "," & FORMAT ( INT ( MOD ( n_w, 10000000 ) / 100000 ), "00" ) & "," & FORMAT ( INT ( MOD ( n_w, 100000 ) / 1000 ), "00" ) & "," & FORMAT ( MOD ( n_w, 1000 ), "000" ),
+			    IF ( n_w >= 100000, INT ( n_w / 100000 ) & "," & FORMAT ( INT ( MOD ( n_w, 100000 ) / 1000 ), "00" ) & "," & FORMAT ( MOD ( n_w, 1000 ), "000" ),
+			    IF ( n_w >= 1000, INT ( n_w / 1000 ) & "," & FORMAT ( MOD ( n_w, 1000 ), "000" ), n_w & "" ) ) )
+			VAR n_b = ROUND ( IF ( ISBLANK ( best ), 0, best ), 0 )
+			VAR t_b = "₹ " & IF ( n_b >= 10000000, INT ( n_b / 10000000 ) & "," & FORMAT ( INT ( MOD ( n_b, 10000000 ) / 100000 ), "00" ) & "," & FORMAT ( INT ( MOD ( n_b, 100000 ) / 1000 ), "00" ) & "," & FORMAT ( MOD ( n_b, 1000 ), "000" ),
+			    IF ( n_b >= 100000, INT ( n_b / 100000 ) & "," & FORMAT ( INT ( MOD ( n_b, 100000 ) / 1000 ), "00" ) & "," & FORMAT ( MOD ( n_b, 1000 ), "000" ),
+			    IF ( n_b >= 1000, INT ( n_b / 1000 ) & "," & FORMAT ( MOD ( n_b, 1000 ), "000" ), n_b & "" ) ) )
+			VAR n_s = ROUND ( ABS ( w - best ), 0 )
+			VAR t_s = "₹ " & IF ( n_s >= 10000000, INT ( n_s / 10000000 ) & "," & FORMAT ( INT ( MOD ( n_s, 10000000 ) / 100000 ), "00" ) & "," & FORMAT ( INT ( MOD ( n_s, 100000 ) / 1000 ), "00" ) & "," & FORMAT ( MOD ( n_s, 1000 ), "000" ),
+			    IF ( n_s >= 100000, INT ( n_s / 100000 ) & "," & FORMAT ( INT ( MOD ( n_s, 100000 ) / 1000 ), "00" ) & "," & FORMAT ( MOD ( n_s, 1000 ), "000" ),
+			    IF ( n_s >= 1000, INT ( n_s / 1000 ) & "," & FORMAT ( MOD ( n_s, 1000 ), "000" ), n_s & "" ) ) )
+			RETURN IF ( NOT HASONEVALUE ( pbi_dim_node[node_id] ), "Pick one service on the left to compare its options.",
+			    IF ( COUNTROWS ( pbi_cf_options ) = 0, "No mitigation model is configured for this service in config/assumptions.yaml, so no alternative is compared. Cost of waiting is a scenario estimate of " & t_w & ".",
+			    IF ( ISBLANK ( best ), "No feasible, safety-approved alternative is configured for this service, so waiting is the only modelled option (scenario estimate " & t_w & ").",
+			        "Waiting " & FORMAT ( [Outage Hours Value], "0.0" ) & " h at " & t_h & "/h costs " & t_w & ". Best fallback (" & [Best Option Name] & ") costs " & t_b
+			        & IF ( best < w, ", saving " & t_s & "; it pays off beyond " & FORMAT ( [Best Break-even Hours], "0.00" ) & " h of outage.",
+			               ", so waiting is cheaper by " & t_s & "; a fallback only pays off beyond " & FORMAT ( [Best Break-even Hours], "0.00" ) & " h." )
+			        & " Scenario estimate from your assumptions; never executed automatically." ) ) )
+			```
+		lineageTag: 8d26a1b5-673c-59a0-9af9-ccf50ad74765
+
+	measure 'Exposure Setting' = [Hourly Exposure Value]
+		formatString: \₹ #,0
+		lineageTag: 5deea3f1-aff8-53bb-bb19-a01150536ba0
+
+	measure 'Fraction Setting' = FORMAT ( [Affected Fraction Value], "0%" )
+		lineageTag: 36aa8028-309a-5d34-9a50-f398b09c3a0a
+
+	measure 'Outage Setting' = FORMAT ( [Outage Hours Value], "0.0" ) & " h"
+		lineageTag: a418ed33-bb63-55ea-9337-b658fef16426
 
 	column service_id
 		dataType: string

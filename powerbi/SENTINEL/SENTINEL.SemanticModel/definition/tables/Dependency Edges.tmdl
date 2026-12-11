@@ -1,0 +1,51 @@
+table 'Dependency Edges'
+	lineageTag: 47bad79b-c7c6-53dd-a222-2e7de02c0431
+
+	measure 'Dependency State' = SWITCH ( LOOKUPVALUE ( pbi_node_state[state], pbi_node_state[node_id], SELECTEDVALUE ( 'Dependency Edges'[Depends On Id] ) ), "HEALTHY", UNICHAR ( 128994 ) & " HEALTHY", "NO_REPORTED_ISSUE", UNICHAR ( 128994 ) & " NO REPORTED ISSUE", "AT_RISK", UNICHAR ( 128992 ) & " AT RISK", "DEGRADED", UNICHAR ( 128992 ) & " DEGRADED", "CRITICAL", UNICHAR ( 128308 ) & " CRITICAL", "OK", UNICHAR ( 128994 ) & " OK", "ok", UNICHAR ( 128994 ) & " OK", "STALE", UNICHAR ( 128992 ) & " STALE", "FAILED", UNICHAR ( 128308 ) & " FAILED", "UNKNOWN", UNICHAR ( 9898 ) & " UNKNOWN", LOOKUPVALUE ( pbi_node_state[state], pbi_node_state[node_id], SELECTEDVALUE ( 'Dependency Edges'[Depends On Id] ) ) )
+		lineageTag: 036804e5-186a-55ec-bcdc-a6a83123beb2
+
+	column 'Node Id'
+		dataType: string
+		lineageTag: d97ac489-7c66-5516-a9ea-4bf62ac4099b
+		summarizeBy: none
+		sourceColumn: [Node Id]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Node'
+		dataType: string
+		lineageTag: 902d5774-95ca-5b4f-b94f-8977f6852c3d
+		summarizeBy: none
+		sourceColumn: [Node]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Logic'
+		dataType: string
+		lineageTag: fec9f517-6273-57e7-ae6c-94da1a3e9a51
+		summarizeBy: none
+		sourceColumn: [Logic]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Depends On Id'
+		dataType: string
+		lineageTag: 96944a37-674f-5006-9216-503389eee29a
+		summarizeBy: none
+		sourceColumn: [Depends On Id]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Depends On'
+		dataType: string
+		lineageTag: 3c2b7e31-f3c5-5e0c-8334-d80338ceb9e7
+		summarizeBy: none
+		sourceColumn: [Depends On]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Dependency Edges' = calculated
+		mode: import
+		source = DATATABLE ( "Node Id", STRING, "Node", STRING, "Logic", STRING, "Depends On Id", STRING, "Depends On", STRING, { {"edge", "Edge (CDN + DNS)", "ALL", "cf_cdn", "Cloudflare CDN/Cache"}, {"edge", "Edge (CDN + DNS)", "ALL", "cf_dns", "Cloudflare DNS"}, {"compute", "Compute (AWS primary, GCP standby)", "ANY", "aws_ec2_bom", "AWS EC2 ap-south-1"}, {"compute", "Compute (AWS primary, GCP standby)", "ANY", "gcp_gce", "Google Compute Engine"}, {"database", "Database (RDS primary, Cloud SQL standby)", "ANY", "aws_rds_bom", "AWS RDS ap-south-1"}, {"database", "Database (RDS primary, Cloud SQL standby)", "ANY", "gcp_sql", "Google Cloud SQL"}, {"payments", "Payments", "ALL", "edge", "Edge (CDN + DNS)"}, {"payments", "Payments", "ALL", "compute", "Compute (AWS primary, GCP standby)"}, {"payments", "Payments", "ALL", "database", "Database (RDS primary, Cloud SQL standby)"}, {"auth", "Auth", "ALL", "cf_access", "Cloudflare Access"}, {"auth", "Auth", "ALL", "compute", "Compute (AWS primary, GCP standby)"}, {"auth", "Auth", "ALL", "database", "Database (RDS primary, Cloud SQL standby)"}, {"cicd", "CI/CD", "ALL", "gh_git", "GitHub Git Operations"}, {"cicd", "CI/CD", "ALL", "gh_actions", "GitHub Actions"}, {"ai_assist", "AI Assist", "ALL", "openai_api", "OpenAI API"}, {"ai_assist", "AI Assist", "ALL", "compute", "Compute (AWS primary, GCP standby)"}, {"collab", "Team Collaboration", "ANY", "slack_msg", "Slack Messaging"}, {"collab", "Team Collaboration", "ANY", "zoom_meet", "Zoom Meetings"}, {"delivery", "Delivery Tracking", "ALL", "jira", "Jira (view + create/edit)"}, {"client_retail", "Client A - retail checkout (hypothetical)", "ALL", "payments", "Payments"}, {"client_retail", "Client A - retail checkout (hypothetical)", "ALL", "auth", "Auth"}, {"client_bank", "Client B - banking portal (hypothetical)", "ALL", "auth", "Auth"}, {"client_bank", "Client B - banking portal (hypothetical)", "ALL", "database", "Database (RDS primary, Cloud SQL standby)"}, {"client_bank", "Client B - banking portal (hypothetical)", "ALL", "delivery", "Delivery Tracking"}, {"client_saas", "Client C - SaaS release train (hypothetical)", "ALL", "cicd", "CI/CD"}, {"client_saas", "Client C - SaaS release train (hypothetical)", "ALL", "delivery", "Delivery Tracking"}, {"client_saas", "Client C - SaaS release train (hypothetical)", "ALL", "ai_assist", "AI Assist"} } )
+
+	annotation PBI_Id = 3dcf27b7c19e5a6eb424f1ae039d158a

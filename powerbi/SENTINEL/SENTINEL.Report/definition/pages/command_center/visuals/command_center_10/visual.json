@@ -2,101 +2,76 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "command_center_10",
   "position": {
-    "x": 24,
-    "y": 504,
-    "z": 100,
-    "width": 1232,
-    "height": 196,
-    "tabOrder": 100
+    "x": 350,
+    "y": 62,
+    "z": 1700,
+    "width": 159,
+    "height": 52,
+    "tabOrder": 1700
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "card",
     "query": {
       "queryState": {
         "Values": {
           "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "pbi_blast"
+                      "Entity": "pbi_kpi"
                     }
                   },
-                  "Property": "client_name"
+                  "Property": "Tile Data Age"
                 }
               },
-              "queryRef": "pbi_blast.client_name",
-              "nativeQueryRef": "client_name"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_blast"
-                    }
-                  },
-                  "Property": "state"
-                }
-              },
-              "queryRef": "pbi_blast.state",
-              "nativeQueryRef": "state"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_blast"
-                    }
-                  },
-                  "Property": "affected_services"
-                }
-              },
-              "queryRef": "pbi_blast.affected_services",
-              "nativeQueryRef": "affected_services"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_blast"
-                    }
-                  },
-                  "Property": "root_causes"
-                }
-              },
-              "queryRef": "pbi_blast.root_causes",
-              "nativeQueryRef": "root_causes"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "pbi_blast"
-                    }
-                  },
-                  "Property": "hours_to_sla_breach"
-                }
-              },
-              "queryRef": "pbi_blast.hours_to_sla_breach",
-              "nativeQueryRef": "hours_to_sla_breach"
+              "queryRef": "pbi_kpi.Tile Data Age",
+              "nativeQueryRef": "Tile Data Age"
             }
           ]
         }
       }
     },
     "objects": {
-      "grid": [
+      "categoryLabels": [
         {
           "properties": {
-            "imageHeight": {
+            "show": {
               "expr": {
                 "Literal": {
-                  "Value": "36D"
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F5F5F5'"
+                    }
+                  }
                 }
               }
             }
@@ -118,7 +93,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Client blast radius'"
+                  "Value": "'Data freshness'"
                 }
               }
             },
@@ -127,9 +102,16 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'"
+                      "Value": "'#B8BDC7'"
                     }
                   }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }
@@ -151,7 +133,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1C1C1C'"
+                      "Value": "'#17191D'"
                     }
                   }
                 }
@@ -182,7 +164,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#333333'"
+                      "Value": "'#30343B'"
                     }
                   }
                 }
@@ -191,7 +173,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "10D"
                 }
               }
             }
@@ -204,7 +186,20 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Clients exposed, services, root causes and hours to SLA breach'"
+                  "Value": "'Live data status: Data freshness'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
